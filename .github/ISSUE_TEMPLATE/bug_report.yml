@@ -1,0 +1,65 @@
+name: Bug Report
+description: Report a crash, SIGILL, or wrong subtitle / translation behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SubNova runs 100% offline on-device, so device details matter a lot for reproduction.
+        If the app crashes at startup, please also read the SIGILL hardware note in [README](https://github.com/12378712778/SubNova-Android#readme).
+  - type: input
+    id: device
+    attributes:
+      label: Device & SoC Model
+      description: Phone model and chipset, e.g. "iQOO 15 (Snapdragon 8 Elite / SM8850)".
+      placeholder: Brand Model (SoC)
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version / ROM
+      description: e.g. "Android 15, OriginOS 5.0".
+      placeholder: Android 15 / OriginOS 5.0
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: App Version & Build Flags (-PsubnovaArmArch)
+      description: Release version plus the Gradle property used at build time, e.g. "v10.0.0, default armv8.6-a+i8mm+bf16".
+      placeholder: v10.0.0, -PsubnovaArmArch=...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Operating Mode
+      options:
+        - Live Captions (floating overlay)
+        - Offline Video Hardsub
+        - Both
+        - Startup / model loading
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. ...
+        2. ...
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: SIGILL / Crash / Logcat Output
+      description: Optional. Paste relevant logcat lines, especially any "signal 4 (SIGILL)" or FATAL EXCEPTION blocks.
+      render: shell
+    validations:
+      required: false

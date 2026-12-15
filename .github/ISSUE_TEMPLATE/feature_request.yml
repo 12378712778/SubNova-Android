@@ -1,0 +1,37 @@
+name: Feature Request
+description: Suggest a new capability, language pair, or optimization
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome — especially language pairs, codec/container support and ARM performance work.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Translation / ASR Model (e.g. English, Korean)
+        - Subtitle UI / Overlay
+        - Codec / Container
+        - ARM Performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use Case
+      description: What problem are you trying to solve? Who benefits from it?
+      placeholder: I watch ... and want to ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: How would you like it to work? Optional implementation ideas are welcome.
+      placeholder: It would be great if ...
+    validations:
+      required: true

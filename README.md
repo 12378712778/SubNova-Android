@@ -1,6 +1,21 @@
+<div align="center">
+
 # SubNova v10.0.0
 
 **100% 纯离线 Android 日译中实时悬浮字幕 & 本地视频双语硬字幕压制工具**
+
+[简体中文](README.md) | [English](README_EN.md)
+
+[![Release](https://img.shields.io/github/v/release/12378712778/SubNova-Android?label=Release&color=blue)](https://github.com/12378712778/SubNova-Android/releases/tag/v10.0.0)
+[![Code License](https://img.shields.io/badge/Code%20License-MIT-green.svg)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-10%2B%20%28API%2029%2B%29-3DDC84?logo=android&logoColor=white)](app/src/main/AndroidManifest.xml)
+[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-lightgrey)](app/build.gradle.kts)
+[![INTERNET Permission](https://img.shields.io/badge/INTERNET%20Permission-ZERO-brightgreen)](app/src/main/AndroidManifest.xml)
+[![Engine](https://img.shields.io/badge/Engine-Media3%20%2B%20llama.cpp-orange)](app/src/main/java/com/subnova/app/video/HardsubVideoExporter.kt)
+
+**🔗 配套生态：[VidSave](https://github.com/12378712778/VidSave) —— 下载视频后一键分享到 SubNova，离线翻译并压制双语硬字幕**
+
+</div>
 
 SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：通过系统内录实时生成日中双语悬浮字幕，并支持使用 AndroidX Media3 GPU 管线将本地视频离线压制为带双语硬字幕的成片。应用**零 `INTERNET` 权限**，从语音检测、识别、翻译到视频渲染全部在设备本地完成。
 
@@ -14,6 +29,40 @@ SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：
 
 ---
 
+## 📊 SubNova vs 传统云端字幕 / 翻译工具
+
+| 对比维度 | SubNova v10.0.0 | 传统云端字幕 / 翻译工具 |
+| :--- | :--- | :--- |
+| **网络与隐私** | 零 `INTERNET` 权限，音频、视频与文本 **100% 不离开设备** | 需联网上传音视频，存在隐私与合规风险 |
+| **费用** | 一次构建，永久免费：无订阅、无 API Key、无调用计费 | 按量计费 / 会员订阅 / 限次免费 |
+| **飞行模式离线可用** | ✅ 完全可用（识别、翻译、压制全部在端侧完成） | ❌ 断网即不可用 |
+| **系统内录（MediaProjection）** | ✅ 内录任意 App 正在播放的音频，悬浮窗叠加显示 | 多数仅支持麦克风，或需额外插件 / 投屏权限 |
+| **Media3 GPU 硬字幕压制** | ✅ 硬件加速直接出片到相册，音频 100% 透传 | 普遍只导出 SRT，需再用剪辑软件二次压制 |
+| **Scoped Storage 零宽泛权限** | ✅ 仅用 SAF / MediaStore，无 `MANAGE_EXTERNAL_STORAGE` | 常申请宽泛存储权限或全盘访问 |
+
+---
+
+## 🧭 双管线架构流程图
+
+```mermaid
+flowchart LR
+    subgraph LIVE["① 实时悬浮字幕管线 Live Captions"]
+        A1["MediaProjection<br/>系统内录"] --> A2["Silero VAD<br/>端点检测"]
+        A2 --> A3["SenseVoice-Small<br/>离线语音识别"]
+        A3 --> A4["Sakura-1.5B<br/>llama.cpp 端侧翻译"]
+        A4 --> A5["悬浮窗叠层<br/>日中双语字幕"]
+    end
+    subgraph OFF["② 离线视频硬字幕管线 Offline Video Hardsub"]
+        B1["VidSave 分享 / 本地文件<br/>ACTION_SEND · ACTION_VIEW · SAF"] --> B2["OfflineVideoSubtitleService"]
+        B2 --> B3["Silero VAD + SenseVoice-Small"]
+        B3 --> B4["Sakura-1.5B / GalTransl-4B"]
+        B4 --> B5["Media3 1.5.1<br/>GPU 硬件硬压"]
+        B5 --> B6["相册 MediaStore"]
+    end
+```
+
+---
+
 ## 🔗 生态联动 / 快捷导入本地视频（配合 VidSave）
 
 除了在 SubNova 内手动选择本地视频外，还支持配合我的另一个开源项目 [**VidSave**](https://github.com/12378712778/VidSave)（Android 视频下载器，GPL-3.0）使用，把「下载 → 离线翻译 → 硬字幕成片」串成一条完整工作流：
@@ -24,6 +73,22 @@ SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：
 4. **成片**：直接生成日中双语字幕，经 Media3 GPU 管线硬件压制后，双语硬字幕成片自动保存至相册。
 
 全程 100% 离线完成，零网络权限、无需手动导入模型。
+
+---
+
+## 🌐 语言支持与多语种扩展
+
+**v10.0.0 默认内置模型面向「日语翻译 / 日译中（JA → ZH）」**：实时悬浮字幕与离线视频硬字幕两条管线的默认翻译模型均为日译中（实时档 `Sakura-1.5B-Qwen2.5-v1.0`，高质量档 `GalTransl-v4-4B-2601`）。
+
+底层能力本身是多语种的，扩展成本很低：
+
+| 能力 | v10.0.0 默认配置 | 可扩展范围 |
+| :--- | :--- | :--- |
+| **离线语音识别（ASR）** | `SenseVoice-Small`（`sherpa-onnx` 引擎） | **原生支持 日语 / 英语 / 中文 / 韩语 / 粤语（JA / EN / ZH / KO / YUE）** 离线识别 |
+| **端侧翻译（MT）** | 日译中 JA → ZH（`llama.cpp` GGUF 引擎） | 开发者可在构建时替换为兼容的 **英语翻译（EN → ZH）** 或 **多语种 GGUF 模型**，同步调整 Prompt 与采样控制，并保持单个 APK 严格 `< 4.00 GiB` |
+
+> **说明**：本仓库不包含任何模型权重；上述扩展需自行准备对应 `.gguf` / `.onnx` 权重，并遵守其各自的模型协议。
+> 想要哪种多语种组合（例如 EN → ZH、KO → ZH、YUE → ZH）？欢迎在 [Issues](https://github.com/12378712778/SubNova-Android/issues) 中反馈需求。
 
 ---
 
