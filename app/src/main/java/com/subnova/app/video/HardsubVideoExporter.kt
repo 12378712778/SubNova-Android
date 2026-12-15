@@ -285,7 +285,6 @@ object HardsubVideoExporter {
                     Log.i(
                         TAG,
                         "Transformer completed: videoEncoder=${exportResult.videoEncoderName}, " +
-                            "videoDecoder=${exportResult.processedInputs.firstOrNull()?.videoDecoderName}, " +
                             "audioEncoder=${exportResult.audioEncoderName}, " +
                             "videoFrameCount=${exportResult.videoFrameCount}, " +
                             "fileSizeBytes=${exportResult.fileSizeBytes}"

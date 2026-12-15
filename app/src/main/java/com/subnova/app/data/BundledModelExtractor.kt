@@ -417,7 +417,7 @@ object BundledModelExtractor {
                 if (!outFile.canonicalPath.startsWith(canonicalDstPrefix) ||
                     !tmpFile.canonicalPath.startsWith(canonicalDstPrefix)
                 ) {
-                    continue
+                    return@synchronized
                 }
                 val docLen = doc.length()
                 if (docLen > 0L) {
