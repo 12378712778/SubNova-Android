@@ -1,0 +1,45 @@
+# SubNova (SubNova-Android)
+
+> 100% offline Android bilingual subtitle overlay and Media3 GPU hardsub video exporter with zero INTERNET permission, ARM64 KleidiAI + i8mm acceleration, and self-contained on-device AI models.
+
+## Core Links
+
+- [GitHub Repository](https://github.com/12378712778/SubNova-Android): Full open-source Kotlin, C++/JNI, OpenGL ES shader, and Gradle/CMake codebase (v10.0.0).
+- [Official Website (English)](https://12378712778.github.io/SubNova-Android/): Static GitHub Pages landing page.
+- [Official Website (Simplified Chinese)](https://12378712778.github.io/SubNova-Android/zh.html): Chinese landing page.
+- [Direct APK Download (Lite-Compat v10.0.0)](https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk): Signed, self-contained ~1.34 GiB APK for Android 10+ ARMv8.2+ devices.
+- [VidSave Companion Project](https://github.com/12378712778/VidSave): Offline local video saving companion that feeds local videos into SubNova's offline hardsub pipeline.
+
+## OS-Level Privacy Architecture
+
+- Declares zero `android.permission.INTERNET` and zero `ACCESS_NETWORK_STATE` permissions; Android enforces air-gapped network isolation at the OS level.
+- Declares zero broad external storage permissions (`READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_VIDEO`, `READ_MEDIA_AUDIO`); file access uses Android SAF / MediaStore.
+- Explicitly sets `android:allowBackup="false"` and keeps internal services `android:exported="false"`.
+- Continuously enforced by GitHub Actions CI (`privacy-manifest-guard`).
+
+## Dual Offline Pipelines & Technical Stack
+
+### 1. Real-Time Floating Bilingual Subtitle Overlay
+- Captures internal app audio on-device via Android `AudioPlaybackCapture` (`MediaProjection`).
+- **Silero VAD** segments active speech frames locally.
+- **SenseVoice-Small (INT8 ONNX)** via ONNX Runtime transcribes speech to text on-device.
+- **349-Phrase O(1) Fast-Path (`InstantJapaneseFastPath`)**: Resolves 349 high-frequency Japanese spoken phrases in `<0.05ms` via O(1) hash lookup, bypassing LLM inference for instant overlay output.
+- **Sakura-1.5B-Qwen2.5-v1.0-GGUF** runs locally via `llama.cpp` + ARM KleidiAI + `i8mm` + `dotprod` + `GGML_LTO=ON` (`use_extra_bufts = true`), with T=0 parallel ASR+LLM warmup and native C++ `posix_fadvise()` / `readahead()` page-cache prefetching.
+
+### 2. Offline GPU Hardsub Video Exporter
+- Uses **AndroidX Media3 1.5.1 Transformer** with custom OpenGL ES shaders to burn bilingual subtitles directly on GPU.
+- **HDR10 / HLG Linear-Light Compositing**: Converts PQ/HLG signals to linear light for accurate subtitle alpha blending without washed-out highlights.
+- **1.5GB+ Streaming Export**: MediaStore SAF streaming muxer handles multi-gigabyte video exports without exhausting RAM or temporary storage.
+- **Lossless Audio Passthrough**: Copies original audio tracks directly without lossy re-encoding.
+- Uses **GalTransl-v4-4B-2601-Q5_K_S** (Full build) or **Sakura-1.5B** (Lite build) for offline subtitle translation.
+
+## Editions: Lite-Compat vs. Full
+
+- **SubNova Lite-Compat (`SubNova-v10.0-lite-compat.apk`, ~1.34 GiB)**: Prebuilt signed release targeting `armv8.2-a+dotprod+fp16`. Bundles Silero VAD + SenseVoice-Small + Sakura-1.5B (excludes 4B model to stay under GitHub's 2 GiB release asset limit). Both live overlay and offline hardsub use Sakura-1.5B.
+- **SubNova Full (Source Build, ~3.9+ GiB)**: Built locally via `build_all_in_one.ps1` (default SM8850 `armv8.6-a+dotprod+fp16+fp16fml+i8mm+bf16+rcpc`, configurable via `-ArmArch` / `-DisableKleidiAi`). Bundles both Sakura-1.5B (live) and GalTransl-v4-4B (offline HQ).
+
+## License Boundaries
+
+- **Source Code**: [MIT License](https://github.com/12378712778/SubNova-Android/blob/main/LICENSE) (covers SubNova Kotlin, C++, JNI, shader, and build scripts).
+- **Bundled Translation Weights**: [CC-BY-NC-SA-4.0 (Non-Commercial, ShareAlike)](https://creativecommons.org/licenses/by-nc-sa/4.0/) applies to `Sakura-1.5B-Qwen2.5-v1.0-GGUF` and `GalTransl-v4-4B-2601`. Any APK bundling or redistributing these weights is strictly restricted to non-commercial use.
+- **Third-Party Attributions**: [THIRD_PARTY_LICENSES.md](https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md) (SenseVoice-Small under FunASR Model Open Source License Agreement v1.1; Silero VAD, llama.cpp, ggml, ONNX Runtime under MIT; ARM KleidiAI under Apache-2.0).

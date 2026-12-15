@@ -1,0 +1,25 @@
+SubNova 是一款 100% 纯离线、开源的 Android 双语字幕与 GPU 硬字幕压制引擎，专为极致隐私与 ARM64 端侧性能打造。
+
+OS 级物理隐私（零 INTERNET 权限）：
+- 清单不声明 INTERNET、ACCESS_NETWORK_STATE 及任何宽泛外部存储权限。
+- 文件读写基于 Android SAF 与 MediaStore，显式关闭 allowBackup，后台服务不对外暴露。
+- 无需 API Key、无需账号、不连云端，飞行模式下完整可用。
+
+双离线端侧 AI 管线：
+1. 实时悬浮双语字幕
+- 通过 AudioPlaybackCapture 本地捕获应用内音频。
+- 端侧运行 Silero VAD + SenseVoice-Small (INT8 ONNX) 完成语音识别。
+- 内置 349 条 <0.05ms O(1) 日语高频短语极速快路径，直接绕过 LLM 降低延迟。
+- 基于 llama.cpp + ARM KleidiAI + i8mm + 原生 posix_fadvise/readahead() 页缓存预热，在手机端高效运行 Sakura-1.5B。
+
+2. 离线 Media3 1.5.1 GPU 硬字幕压制
+- 使用 OpenGL ES 着色器在 GPU 上直接烧录双语字幕。
+- 支持 HDR10/HLG 线性光 Alpha 混合、MediaStore SAF 流式封装（稳定导出 1.5GB+ 大视频）以及零重编码无损音频直通。
+- 官方预编译 Lite-Compat 版（约 1.34 GiB，ARMv8.2+）内置 Sakura-1.5B；本地源码构建 Full 版可额外启用 GalTransl-v4-4B 离线精翻。
+
+VidSave 生态联动：
+可搭配 VidSave（https://github.com/12378712778/VidSave）保存本地视频后，直接交由 SubNova 完成纯离线双语硬字幕压制。
+
+开源协议与权重边界：
+- SubNova 源代码遵循 MIT 协议开源。
+- 内置翻译模型权重（Sakura-1.5B-Qwen2.5-v1.0-GGUF 与 GalTransl-v4-4B-2601）遵循 CC-BY-NC-SA-4.0（非商业、相同方式共享）协议，任何包含上述权重的 APK 仅限非商业用途。

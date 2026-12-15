@@ -1,0 +1,25 @@
+SubNova is a 100% offline, open-source Android bilingual subtitle and GPU hardsub engine built for privacy and native ARM64 speed.
+
+OS-Level Privacy (Zero INTERNET Permission):
+- Declares zero INTERNET, zero ACCESS_NETWORK_STATE, and zero broad external storage permissions.
+- Uses Android SAF and MediaStore with allowBackup disabled and private non-exported services.
+- Works completely offline, even in airplane mode—no API keys, accounts, or cloud servers.
+
+Two On-Device AI Pipelines:
+1. Real-Time Floating Bilingual Subtitle Overlay
+- Captures internal app audio via AudioPlaybackCapture.
+- Runs Silero VAD + SenseVoice-Small (INT8 ONNX) locally for speech recognition.
+- Includes 349 built-in O(1) Japanese fast-path phrases (<0.05ms bypass) before invoking the local LLM.
+- Translates on-device with Sakura-1.5B via llama.cpp + ARM KleidiAI + i8mm + native posix_fadvise/readahead() page-cache warmup.
+
+2. Offline Media3 1.5.1 GPU Hardsub Video Exporter
+- Burns bilingual subtitles directly on GPU using OpenGL ES shaders.
+- Supports HDR10/HLG linear-light alpha compositing, 1.5GB+ MediaStore SAF streaming export, and lossless audio passthrough (zero audio re-encoding).
+- Uses Sakura-1.5B in the prebuilt Lite-Compat release (~1.34 GiB, ARMv8.2+) or GalTransl-v4-4B in local Full source builds.
+
+Companion Workflow with VidSave:
+Pair SubNova with VidSave (https://github.com/12378712778/VidSave) to save local videos on Android and burn offline bilingual hardsubs directly on your device.
+
+License Boundaries:
+- SubNova source code is licensed under the MIT License.
+- Bundled translation model weights (Sakura-1.5B-Qwen2.5-v1.0-GGUF and GalTransl-v4-4B-2601) are licensed under CC-BY-NC-SA-4.0 (Non-Commercial, ShareAlike). Any APK distributing these weights is strictly for non-commercial use.

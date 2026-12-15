@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制引擎</title>
+  <meta name="description" content="SubNova 是一款 100% 纯离线、零 INTERNET 权限的开源 Android 双语字幕工具，支持实时悬浮字幕与 Media3 GPU 硬字幕压制，内置 ARM64 KleidiAI + i8mm 加速与 HDR10/HLG 线性光合成。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://12378712778.github.io/SubNova-Android/zh.html">
+  <link rel="alternate" hreflang="en" href="https://12378712778.github.io/SubNova-Android/">
+  <link rel="alternate" hreflang="zh-CN" href="https://12378712778.github.io/SubNova-Android/zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://12378712778.github.io/SubNova-Android/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SubNova">
+  <meta property="og:title" content="SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制引擎">
+  <meta property="og:description" content="100% 端侧离线实时悬浮双语字幕 + Media3 1.5.1 GPU 硬字幕压制。OS 级零 INTERNET 权限，ARM64 KleidiAI + i8mm 加速。">
+  <meta property="og:url" content="https://12378712778.github.io/SubNova-Android/zh.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制">
+  <meta name="twitter:description" content="开源纯离线 Android 双语字幕引擎：SenseVoice + Sakura-1.5B / GalTransl-4B + llama.cpp ARM KleidiAI + Media3 GPU 硬字幕。">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SubNova",
+    "alternateName": "SubNova 纯离线双语字幕",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android 10+",
+    "softwareVersion": "10.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "100% 纯离线 Android 双语悬浮字幕与 Media3 1.5.1 GPU 硬字幕压制工具，系统级零 INTERNET 权限，集成 ARM64 KleidiAI + i8mm 加速、349 条 O(1) 毫秒级快路径、HDR10/HLG 线性光合成与无损音频直通。",
+    "url": "https://12378712778.github.io/SubNova-Android/zh.html",
+    "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
+    "codeRepository": "https://github.com/12378712778/SubNova-Android",
+    "featureList": [
+      "系统级零 INTERNET 权限与零宽泛存储权限（CI 自动化守卫）",
+      "基于 AudioPlaybackCapture 的实时悬浮双语字幕",
+      "内置 349 条 <0.05ms O(1) 日语高频短语极速快路径",
+      "端侧 Silero VAD + SenseVoice-Small + Sakura-1.5B / GalTransl-4B",
+      "llama.cpp + ARM KleidiAI + i8mm + 原生 posix_fadvise/readahead() 预热",
+      "Media3 1.5.1 GPU 1.5GB+ 大视频硬字幕压制、HDR10/HLG 线性光着色器与无损音频直通"
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1526;
+      --bg-card: #121b30;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --max-w: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 500px at 85% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #070b14;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      font-size: 0.84rem;
+    }
+    .lang-switch span,
+    .lang-switch a {
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .lang-switch .active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(14, 21, 38, 0.9);
+      color: var(--text-muted);
+    }
+    .pill.green {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .pill.blue {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    h1 {
+      font-size: clamp(2rem, 4.8vw, 3.3rem);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      max-width: 880px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: clamp(1rem, 2vw, 1.14rem);
+      color: var(--text-muted);
+      max-width: 740px;
+      margin: 0 auto 34px;
+    }
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #04101d;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 36px rgba(56, 189, 248, 0.38); }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .cta-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    section { padding: 44px 0; }
+    .section-head { margin-bottom: 26px; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.48rem, 3vw, 2rem);
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 740px;
+      font-size: 0.98rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(18, 27, 48, 0.92), rgba(14, 21, 38, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+    .card-tag.green { background: rgba(52, 211, 153, 0.12); color: var(--emerald); }
+    .card-tag.amber { background: rgba(251, 191, 36, 0.12); color: var(--amber); }
+    .card h3 { font-size: 1.14rem; margin-bottom: 10px; }
+    .card p { color: var(--text-muted); font-size: 0.94rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    td { color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+
+    .callout {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(129, 140, 248, 0.10));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .callout-body { max-width: 700px; }
+    .callout h3 { font-size: 1.24rem; margin-bottom: 8px; }
+    .callout p { color: var(--text-muted); font-size: 0.95rem; }
+
+    .faq-list { display: grid; gap: 12px; }
+    details {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    details[open] { border-color: var(--border-strong); }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .license-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .license-box h3 { font-size: 1.1rem; margin-bottom: 10px; }
+    .license-box ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 52px 0 36px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://12378712778.github.io/SubNova-Android/zh.html">
+        <span class="brand-mark" aria-hidden="true">SN</span>
+        <span>SubNova</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#architecture">核心架构</a>
+        <a href="#editions">版本对比</a>
+        <a href="#ecosystem">VidSave 联动</a>
+        <a href="#faq">常见问题</a>
+        <a href="#license">开源协议</a>
+      </nav>
+      <div class="lang-switch" role="navigation" aria-label="语言切换">
+        <a href="index.html" hreflang="en">English</a>
+        <span class="active">简体中文</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill green">ZERO INTERNET 零联网权限</span>
+        <span class="pill blue">v10.0.0 · Android 10+ (ARM64)</span>
+        <span class="pill">源码 MIT · 内置权重 CC-BY-NC-SA-4.0</span>
+      </div>
+      <h1>Android 100% 纯离线双语字幕与 GPU 硬字幕压制引擎</h1>
+      <p class="subtitle">
+        集实时悬浮双语字幕与 Media3 GPU 硬字幕压制于一体：端侧运行 Silero VAD、SenseVoice-Small 与 Sakura-1.5B / GalTransl-4B，配合 ARM64 KleidiAI 硬件加速。无需 API Key，不连任何云端，飞行模式下完整可用。
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-primary" href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
+          直接下载 Lite-Compat 签名版 APK (v10.0.0)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/12378712778/SubNova-Android">
+          访问 GitHub 仓库
+        </a>
+      </div>
+      <p class="cta-note">
+        <code>SubNova-v10.0-lite-compat.apk</code> · ~1.34 GiB · ARMv8.2+ · 已签名开箱即用 · 内置完整离线模型
+      </p>
+    </section>
+
+    <section id="architecture">
+      <div class="section-head">
+        <span class="section-label">端侧硬核技术</span>
+        <h2>为极致低延迟、物理级隐私与 ARM64 旗舰算力而生</h2>
+        <p class="section-desc">
+          面向实时观影与本地长视频压制打造的双离线管线，全链路在手机端完成识别、翻译与视频合成。
+        </p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="card-tag green">OS 级物理隐私</span>
+          <h3>ZERO INTERNET 零联网权限</h3>
+          <p>
+            <code>AndroidManifest.xml</code> 不申请 <code>INTERNET</code>、<code>ACCESS_NETWORK_STATE</code> 及任何宽泛存储权限，显式关闭 <code>android:allowBackup="false"</code> 并隐藏后台服务，每次提交均由 GitHub Actions CI 自动校验守卫。
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag">超低延迟直出</span>
+          <h3>349 条 &lt;0.05ms O(1) 极速快路径</h3>
+          <p>
+            <code>InstantJapaneseFastPath</code> 内置 349 条日语高频口语短语，通过 O(1) 哈希匹配在 0.05ms 内直接出字，绕过 LLM 推理瓶颈，大幅提升实时悬浮字幕跟手度，同时为长句保留完整翻译质量。
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag">ARM64 原生算力</span>
+          <h3>llama.cpp + ARM KleidiAI + i8mm + 原生预读</h3>
+          <p>
+            启用 ARM KleidiAI 微内核、<code>i8mm</code>、<code>dotprod</code> 与 <code>LTO</code> 编译优化。T=0 启动阶段并行预热 ASR 与 LLM，并通过 C++ <code>posix_fadvise()</code> / <code>readahead()</code> 预热系统页缓存，显著缩短首字延迟。
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag amber">Media3 1.5.1 硬压管线</span>
+          <h3>1.5GB+ GPU 硬字幕、HDR 线性光与无损音频直通</h3>
+          <p>
+            基于 OpenGL ES 着色器在 GPU 上直接烧录双语字幕，支持 HDR10/HLG 线性光 Alpha 混合、MediaStore SAF 流式封装（稳定导出 1.5GB+ 大视频），以及零重编码的无损音频直通。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="editions">
+      <div class="section-head">
+        <span class="section-label">版本选择</span>
+        <h2>Lite-Compat 与 Full 版区别</h2>
+        <p class="section-desc">
+          两个版本共用同一套代码与纯离线架构：Lite-Compat 提供签名直装包覆盖主流 ARM64 机型；Full 版可通过源码本地构建以解锁 4B 离线精翻。
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>SubNova Lite-Compat（官方预编译直装）</th>
+              <th>SubNova Full（源码本地构建）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>内置模型</td>
+              <td>Silero VAD + SenseVoice-Small + Sakura-1.5B</td>
+              <td>包含 Lite 全部模型 + GalTransl-v4-4B (Q5_K_S)</td>
+            </tr>
+            <tr>
+              <td>目标 CPU 指令集</td>
+              <td><code>armv8.2-a+dotprod+fp16</code>（广泛兼容近几年 ARM64 机型）</td>
+              <td>默认 SM8850 <code>armv8.6-a+...+i8mm+bf16</code>（支持参数覆盖）</td>
+            </tr>
+            <tr>
+              <td>安装包体积</td>
+              <td>~1.34 GiB（符合 GitHub Release 2 GiB 单文件限制）</td>
+              <td>~3.9+ GiB（使用 <code>build_all_in_one.ps1</code> 本地构建）</td>
+            </tr>
+            <tr>
+              <td>实时悬浮与离线硬压</td>
+              <td>完整支持（实时与离线均由 Sakura-1.5B 驱动）</td>
+              <td>完整支持（Sakura-1.5B 实时 + GalTransl-4B 离线精翻）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="callout">
+        <div class="callout-body">
+          <span class="section-label">生态联动</span>
+          <h3>与 VidSave 组成端到端纯本地视频工作流</h3>
+          <p>
+            搭配 <a href="https://github.com/12378712778/VidSave">VidSave</a> 将视频保存到手机本地后，直接交给 SubNova 的离线 Media3 GPU 硬字幕管线生成带双语硬字幕的成品视频，全程不经过第三方云端转码。
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/12378712778/VidSave">
+          了解 VidSave &rarr;
+        </a>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <span class="section-label">常见问题</span>
+        <h2>使用与技术 FAQ</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>SubNova 真的完全不会联网或上传音视频数据吗？</summary>
+          <p>
+            是的。安装包清单中根本没有声明 <code>android.permission.INTERNET</code> 权限，Android 系统沙盒会从内核层拦截一切网络访问。所有语音识别与翻译推理都在本地完成。
+          </p>
+        </details>
+        <details>
+          <summary>为什么 Lite-Compat 安装包体积约为 1.34 GiB？</summary>
+          <p>
+            由于应用无联网权限、不会在安装后静默拉取云端权重，Silero VAD、SenseVoice-Small INT8 与 Sakura-1.5B GGUF 均已完整内置在 APK 内，装完即用，飞行模式无压力。
+          </p>
+        </details>
+        <details>
+          <summary>支持哪些 Android 设备？</summary>
+          <p>
+            需 Android 10 (API 29) 及以上 64 位 ARM（<code>arm64-v8a</code>）设备。预编译的 <code>SubNova-v10.0-lite-compat.apk</code> 面向 <code>armv8.2-a+dotprod+fp16</code>，覆盖近几年绝大多数骁龙、天玑与 Tensor 机型；老款 ARMv8.0 机型可使用 <code>-ArmArch armv8-a -DisableKleidiAi</code> 自行编译。
+          </p>
+        </details>
+        <details>
+          <summary>如何使用 GalTransl-4B 进行离线视频精翻压制？</summary>
+          <p>
+            克隆仓库后按文档准备模型并运行 <code>build_all_in_one.ps1</code>（不加 <code>-Lite</code>），即可构建同时内置 Sakura-1.5B（实时悬浮）与 GalTransl-v4-4B-2601-Q5_K_S（离线精翻）的 Full 版 APK。
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section id="license">
+      <div class="license-box">
+        <h3>开源协议与模型权重边界说明</h3>
+        <ul>
+          <li>
+            <strong>源代码 — MIT 协议：</strong>SubNova 的 Kotlin、C++、JNI、着色器与构建脚本均依据 <a href="https://github.com/12378712778/SubNova-Android/blob/main/LICENSE">MIT License</a> 开源。
+          </li>
+          <li>
+            <strong>内置翻译模型权重 — CC-BY-NC-SA-4.0（仅限非商业用途）：</strong>内置的 <code>Sakura-1.5B-Qwen2.5-v1.0-GGUF</code> 与 <code>GalTransl-v4-4B-2601</code> 权重遵循 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC-BY-NC-SA-4.0</a>。任何打包或分发上述权重的 APK 均受非商业、相同方式共享条款约束。
+          </li>
+          <li>
+            <strong>其他第三方组件：</strong>SenseVoice-Small（FunASR Model Open Source License Agreement v1.1）、Silero VAD（MIT）、llama.cpp / ggml（MIT）、ONNX Runtime（MIT）、ARM KleidiAI（Apache-2.0）。完整清单见 <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>。
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>SubNova v10.0.0 · 100% 纯离线 Android 双语字幕与 GPU 硬字幕压制引擎</span>
+      <div class="footer-links">
+        <a href="https://github.com/12378712778/SubNova-Android">GitHub</a>
+        <a href="https://github.com/12378712778/SubNova-Android/releases">发布页</a>
+        <a href="https://github.com/12378712778/SubNova-Android/blob/main/SECURITY.md">安全说明</a>
+        <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">第三方协议</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="index.html">English</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

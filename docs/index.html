@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub for Android</title>
+  <meta name="description" content="SubNova is an open-source, 100% offline Android app for real-time floating bilingual subtitles and Media3 GPU hardsub video export. Zero INTERNET permission, ARM64 KleidiAI + i8mm accelerated, HDR10/HLG linear-light compositing.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://12378712778.github.io/SubNova-Android/">
+  <link rel="alternate" hreflang="en" href="https://12378712778.github.io/SubNova-Android/">
+  <link rel="alternate" hreflang="zh-CN" href="https://12378712778.github.io/SubNova-Android/zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://12378712778.github.io/SubNova-Android/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SubNova">
+  <meta property="og:title" content="SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub for Android">
+  <meta property="og:description" content="100% offline real-time floating bilingual subtitles and Media3 1.5.1 GPU hardsub video export on Android. Zero INTERNET permission, ARM64 KleidiAI + i8mm accelerated.">
+  <meta property="og:url" content="https://12378712778.github.io/SubNova-Android/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub">
+  <meta name="twitter:description" content="Open-source 100% offline Android subtitle &amp; GPU hardsub engine powered by SenseVoice, Sakura-1.5B / GalTransl-4B, and llama.cpp + ARM KleidiAI.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SubNova",
+    "alternateName": "SubNova-Android",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android 10+",
+    "softwareVersion": "10.0.0",
+    "license": "https://opensource.org/licenses/MIT",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "100% offline Android bilingual subtitle overlay and Media3 1.5.1 GPU hardsub video exporter with zero INTERNET permission, ARM64 KleidiAI + i8mm acceleration, 349 O(1) fast-path phrases, HDR10/HLG linear-light compositing, and lossless audio passthrough.",
+    "url": "https://12378712778.github.io/SubNova-Android/",
+    "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
+    "codeRepository": "https://github.com/12378712778/SubNova-Android",
+    "featureList": [
+      "Zero INTERNET and zero broad storage permissions (CI-verified)",
+      "Real-time floating bilingual subtitle overlay via AudioPlaybackCapture",
+      "349 built-in O(1) Japanese fast-path entries (<0.05ms bypass)",
+      "On-device Silero VAD + SenseVoice-Small + Sakura-1.5B / GalTransl-4B",
+      "llama.cpp + ARM KleidiAI + i8mm + native posix_fadvise/readahead() warmup",
+      "Media3 1.5.1 GPU hardsub export for 1.5GB+ videos with HDR10/HLG linear-light shader and lossless audio passthrough"
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0e1526;
+      --bg-card: #121b30;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --max-w: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 500px at 85% 0%, rgba(129, 140, 248, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #070b14;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+    }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      font-size: 0.84rem;
+    }
+    .lang-switch span,
+    .lang-switch a {
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .lang-switch .active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 56px;
+      text-align: center;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(14, 21, 38, 0.9);
+      color: var(--text-muted);
+    }
+    .pill.green {
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.08);
+    }
+    .pill.blue {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.45rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      max-width: 880px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: clamp(1rem, 2.1vw, 1.18rem);
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto 34px;
+    }
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #04101d;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover { box-shadow: 0 14px 36px rgba(56, 189, 248, 0.38); }
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+    .cta-note {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section { padding: 44px 0; }
+    .section-head {
+      margin-bottom: 26px;
+    }
+    .section-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      letter-spacing: -0.02em;
+      font-weight: 750;
+      margin-bottom: 8px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 720px;
+      font-size: 0.98rem;
+    }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(18, 27, 48, 0.92), rgba(14, 21, 38, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+    }
+    .card-tag.green { background: rgba(52, 211, 153, 0.12); color: var(--emerald); }
+    .card-tag.amber { background: rgba(251, 191, 36, 0.12); color: var(--amber); }
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+
+    /* Editions table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elev);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--text);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    td { color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+
+    /* VidSave Banner */
+    .callout {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(129, 140, 248, 0.10));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .callout-body { max-width: 700px; }
+    .callout h3 { font-size: 1.25rem; margin-bottom: 8px; }
+    .callout p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 12px; }
+    details {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    details[open] { border-color: var(--border-strong); }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* License Box */
+    .license-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    .license-box h3 { font-size: 1.1rem; margin-bottom: 10px; }
+    .license-box ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .grid { grid-template-columns: 1fr; }
+      .hero { padding: 52px 0 36px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://12378712778.github.io/SubNova-Android/">
+        <span class="brand-mark" aria-hidden="true">SN</span>
+        <span>SubNova</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#architecture">Architecture</a>
+        <a href="#editions">Editions</a>
+        <a href="#ecosystem">VidSave</a>
+        <a href="#faq">FAQ</a>
+        <a href="#license">License</a>
+      </nav>
+      <div class="lang-switch" role="navigation" aria-label="Language">
+        <span class="active">English</span>
+        <a href="zh.html" hreflang="zh-CN">简体中文</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill green">ZERO INTERNET Permission</span>
+        <span class="pill blue">v10.0.0 · Android 10+ (ARM64)</span>
+        <span class="pill">MIT Source · CC-BY-NC-SA-4.0 Weights</span>
+      </div>
+      <h1>100% Offline Bilingual Subtitles &amp; GPU Hardsub Engine for Android</h1>
+      <p class="subtitle">
+        Real-time floating subtitles and full-length Media3 GPU hardsub video export—running completely on-device with Silero VAD, SenseVoice-Small, Sakura-1.5B / GalTransl-4B, and ARM64 KleidiAI acceleration. No API keys, no cloud servers, no network permission.
+      </p>
+      <div class="cta-group">
+        <a class="btn btn-primary" href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
+          Download Lite-Compat APK (v10.0.0)
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/12378712778/SubNova-Android">
+          View on GitHub
+        </a>
+      </div>
+      <p class="cta-note">
+        <code>SubNova-v10.0-lite-compat.apk</code> · ~1.34 GiB · ARMv8.2+ · Signed &amp; Ready · Self-contained offline models
+      </p>
+    </section>
+
+    <section id="architecture">
+      <div class="section-head">
+        <span class="section-label">On-Device Engineering</span>
+        <h2>Built for Speed, Privacy, and Native ARM64 Silicon</h2>
+        <p class="section-desc">
+          Two purpose-built offline pipelines—live floating overlay and GPU hardsub video exporter—engineered to minimize latency and preserve visual and audio fidelity.
+        </p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="card-tag green">OS-Level Privacy</span>
+          <h3>ZERO INTERNET Permission</h3>
+          <p>
+            <code>AndroidManifest.xml</code> declares zero <code>INTERNET</code>, zero <code>ACCESS_NETWORK_STATE</code>, and zero broad storage permissions, with <code>android:allowBackup="false"</code> and private non-exported services. Enforced automatically on every push by GitHub Actions CI.
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag">Ultra-Low Latency</span>
+          <h3>349-Phrase &lt;0.05ms O(1) Fast-Path</h3>
+          <p>
+            <code>InstantJapaneseFastPath</code> intercepts 349 high-frequency Japanese spoken phrases via O(1) hash lookup in under 0.05ms, bypassing the LLM completely for instant live overlay responsiveness while keeping full context for longer sentences.
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag">ARM64 Native Inference</span>
+          <h3>llama.cpp + KleidiAI + i8mm + Native Prefetch</h3>
+          <p>
+            Compiled with ARM KleidiAI microkernels, <code>i8mm</code>, <code>dotprod</code>, and <code>LTO</code>. At T=0 startup, ASR and LLM warm up in parallel while C++ <code>posix_fadvise()</code> and <code>readahead()</code> pre-populate OS page cache for snappy first-token latency.
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-tag amber">Media3 1.5.1 Pipeline</span>
+          <h3>GPU 1.5GB+ Hardsub, HDR Linear-Light &amp; Lossless Audio</h3>
+          <p>
+            Burns bilingual subtitles directly on GPU via OpenGL ES shaders with HDR10/HLG linear-light alpha compositing, MediaStore SAF streaming muxing for 1.5GB+ videos, and zero-reencode lossless audio passthrough.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="editions">
+      <div class="section-head">
+        <span class="section-label">Editions</span>
+        <h2>Lite-Compat vs. Full Build</h2>
+        <p class="section-desc">
+          Both editions share a single codebase and the same 100% offline architecture. Pick Lite-Compat for instant installation on most modern ARM64 phones, or build Full locally for dual-model 4B offline HQ translation.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>SubNova Lite-Compat (Prebuilt Release)</th>
+              <th>SubNova Full (Build from Source)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bundled Models</td>
+              <td>Silero VAD + SenseVoice-Small + Sakura-1.5B</td>
+              <td>All Lite models + GalTransl-v4-4B (Q5_K_S)</td>
+            </tr>
+            <tr>
+              <td>Target CPU Architecture</td>
+              <td><code>armv8.2-a+dotprod+fp16</code> (broad ARM64 devices)</td>
+              <td>Default SM8850 <code>armv8.6-a+...+i8mm+bf16</code> (configurable)</td>
+            </tr>
+            <tr>
+              <td>APK Size</td>
+              <td>~1.34 GiB (under GitHub 2 GiB release limit)</td>
+              <td>~3.9+ GiB (built locally via <code>build_all_in_one.ps1</code>)</td>
+            </tr>
+            <tr>
+              <td>Live Overlay &amp; GPU Hardsub</td>
+              <td>Full support (uses Sakura-1.5B for both)</td>
+              <td>Full support (Sakura-1.5B live + GalTransl-4B offline HQ)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ecosystem">
+      <div class="callout">
+        <div class="callout-body">
+          <span class="section-label">Companion Workflow</span>
+          <h3>Seamless Offline Workflow with VidSave</h3>
+          <p>
+            Pair SubNova with <a href="https://github.com/12378712778/VidSave">VidSave</a> to save local videos on Android and immediately feed them into SubNova's offline Media3 GPU hardsub pipeline—keeping your entire watch-and-translate workflow local on your device.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/12378712778/VidSave">
+          Explore VidSave &rarr;
+        </a>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-head">
+        <span class="section-label">FAQ</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Does SubNova ever connect to the internet or upload audio/video?</summary>
+          <p>
+            No. SubNova does not even declare <code>android.permission.INTERNET</code> in its manifest, so Android's OS sandbox blocks all network sockets at the kernel level. Every speech recognition and translation model runs strictly on-device.
+          </p>
+        </details>
+        <details>
+          <summary>Why is the Lite-Compat APK ~1.34 GiB?</summary>
+          <p>
+            Because SubNova has zero network permission, it cannot download AI weights after installation. All required models (Silero VAD, SenseVoice-Small INT8, and Sakura-1.5B GGUF) are packaged directly inside the APK so it works out of the box in airplane mode.
+          </p>
+        </details>
+        <details>
+          <summary>Which Android devices are supported?</summary>
+          <p>
+            Android 10 (API 29) or newer on 64-bit ARM (<code>arm64-v8a</code>). The prebuilt <code>SubNova-v10.0-lite-compat.apk</code> targets <code>armv8.2-a+dotprod+fp16</code>, covering virtually all mainstream Snapdragon, Dimensity, and Tensor phones from recent years. For older ARMv8.0 devices, you can compile with <code>-ArmArch armv8-a -DisableKleidiAi</code>.
+          </p>
+        </details>
+        <details>
+          <summary>Can I use GalTransl-4B for offline video hardsubbing?</summary>
+          <p>
+            Yes. Clone the repository and run <code>build_all_in_one.ps1</code> (without <code>-Lite</code>) to build the Full edition bundling both Sakura-1.5B (live overlay) and GalTransl-v4-4B-2601-Q5_K_S (offline HQ video translation).
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section id="license">
+      <div class="license-box">
+        <h3>License &amp; Model Weight Boundaries</h3>
+        <ul>
+          <li>
+            <strong>Source Code — MIT License:</strong> SubNova's Kotlin, C++, JNI, shader, and build scripts are open-sourced under the <a href="https://github.com/12378712778/SubNova-Android/blob/main/LICENSE">MIT License</a>.
+          </li>
+          <li>
+            <strong>Bundled Translation Weights — CC-BY-NC-SA-4.0 (Non-Commercial Only):</strong> Bundled <code>Sakura-1.5B-Qwen2.5-v1.0-GGUF</code> and <code>GalTransl-v4-4B-2601</code> weights are governed by <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC-BY-NC-SA-4.0</a>. Any APK distributing these weights is strictly restricted to non-commercial, ShareAlike use.
+          </li>
+          <li>
+            <strong>Additional Third-Party Components:</strong> SenseVoice-Small (FunASR Model Open Source License Agreement v1.1), Silero VAD (MIT), llama.cpp / ggml (MIT), ONNX Runtime (MIT), ARM KleidiAI (Apache-2.0). See <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a> for full attributions.
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>SubNova v10.0.0 · 100% Offline Android Subtitle &amp; Hardsub Engine</span>
+      <div class="footer-links">
+        <a href="https://github.com/12378712778/SubNova-Android">GitHub</a>
+        <a href="https://github.com/12378712778/SubNova-Android/releases">Releases</a>
+        <a href="https://github.com/12378712778/SubNova-Android/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">Licenses</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="zh.html">简体中文</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
