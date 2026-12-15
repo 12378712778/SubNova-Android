@@ -1,0 +1,48 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Base indigo-to-violet diagonal linear gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="10"
+                android:endX="96"
+                android:endY="98"
+                android:type="linear">
+                <item android:offset="0.00" android:color="#312E81"/>
+                <item android:offset="0.52" android:color="#5B46F6"/>
+                <item android:offset="1.00" android:color="#A78BFA"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Upper-right ambient radial glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="82"
+                android:centerY="24"
+                android:gradientRadius="46"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#36818CF8"/>
+                <item android:offset="1.0" android:color="#00818CF8"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Lower-right soft lavender radial glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="86"
+                android:centerY="88"
+                android:gradientRadius="52"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#4EC4B5FD"/>
+                <item android:offset="1.0" android:color="#00C4B5FD"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

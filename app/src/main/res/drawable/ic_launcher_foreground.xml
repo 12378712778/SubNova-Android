@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Icon B3: Rounded subtitle frame with diagonal glass fill gradient -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.6"
+        android:strokeLineJoin="round"
+        android:pathData="M35,34 L73,34 C78,34 82,38 82,43 L82,65 C82,70 78,74 73,74 L35,74 C30,74 26,70 26,65 L26,43 C26,38 30,34 35,34 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="26"
+                android:startY="34"
+                android:endX="82"
+                android:endY="74"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#24FFFFFF"/>
+                <item android:offset="1.0" android:color="#0EFFFFFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Top subtitle pill bar (x=34.8..73.2, y=46.5..51.9) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M37.5,46.5 L70.5,46.5 C72,46.5 73.2,47.7 73.2,49.2 C73.2,50.7 72,51.9 70.5,51.9 L37.5,51.9 C36,51.9 34.8,50.7 34.8,49.2 C34.8,47.7 36,46.5 37.5,46.5 Z"/>
+    <!-- Bottom subtitle pill bar (x=34.8..64.2, y=56.6..62.0) -->
+    <path
+        android:fillColor="#EDE9FE"
+        android:pathData="M37.5,56.6 L61.5,56.6 C63,56.6 64.2,57.8 64.2,59.3 C64.2,60.8 63,62 61.5,62 L37.5,62 C36,62 34.8,60.8 34.8,59.3 C34.8,57.8 36,56.6 37.5,56.6 Z"/>
+</vector>

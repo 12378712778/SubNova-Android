@@ -1,0 +1,56 @@
+# SubNova signing keys, credentials, secrets, and local configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+keystore.properties
+local.properties
+
+# Gradle, Kotlin & Android build artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+app/.cxx/
+.cxx/
+.externalNativeBuild/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+dist/
+
+# IDE & editor files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# Prebuilt native dependencies, fetched C++ sources, and AI model weights
+app/libs/
+app/src/main/cpp/llama.cpp/
+app/src/main/cpp/kleidiai-src/
+app/src/main/assets/models/
+*.gguf
+*.gguf.part*
+*.onnx
+*.so
+
+# Temporary build & download directories/files
+temp_*
+*.hprof
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
