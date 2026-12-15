@@ -2,7 +2,11 @@ param(
     [switch]$UseCnMirrors = $false,
     [string]$GitHubMirrorPrefix = "",
     [string]$CacheDir = "",
-    [switch]$CopyToDesktop = $false
+    [switch]$CopyToDesktop = $false,
+    [switch]$Lite = $false,
+    [switch]$Compat = $false,
+    [string]$ArmArch = "",
+    [switch]$DisableKleidiAi = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -201,7 +205,11 @@ $SvDir = Join-Path $ProjectRoot "app\src\main\assets\models\sense-voice"
 $VadDir = Join-Path $ProjectRoot "app\src\main\assets\models\vad"
 $TrDir = Join-Path $ProjectRoot "app\src\main\assets\models\translator"
 $HqDir = Join-Path $ProjectRoot "app\src\main\assets\models\translator-hq"
-New-Item -ItemType Directory -Path $SvDir, $VadDir, $TrDir, $HqDir -Force | Out-Null
+if ($Lite) {
+    New-Item -ItemType Directory -Path $SvDir, $VadDir, $TrDir -Force | Out-Null
+} else {
+    New-Item -ItemType Directory -Path $SvDir, $VadDir, $TrDir, $HqDir -Force | Out-Null
+}
 
 if (!(Test-Path (Join-Path $SvDir "model.int8.onnx")) -or !(Test-Path (Join-Path $SvDir "tokens.txt"))) {
     $cachedSv = Find-CachedAsset "app\src\main\assets\models\sense-voice" "model.int8.onnx"
@@ -239,55 +247,59 @@ if (!(Get-ChildItem -Path $TrDir -Filter "*.gguf" -ErrorAction SilentlyContinue)
     }
 }
 
-# 4) Ensure GalTransl-v4-4B-2601 Q5_K_S GGUF split into 500MB chunks
+# 4) Ensure GalTransl-v4-4B-2601 Q5_K_S GGUF split into 500MB chunks (Full edition only)
 # Official upstream: https://huggingface.co/SakuraLLM/GalTransl-v4-4B-2601
-$existingParts = Get-ChildItem -Path $HqDir -Filter "Galtransl-v4-4B-2601-Q5_K_S.gguf.part*" -File -ErrorAction SilentlyContinue
-if (!$existingParts -or $existingParts.Count -lt 6) {
-    $cachedPart0 = Find-CachedAsset "app\src\main\assets\models\translator-hq" "Galtransl-v4-4B-2601-Q5_K_S.gguf.part00"
-    if ($cachedPart0) {
-        $cachedHqDir = Split-Path -Parent $cachedPart0
-        Write-Host "Reusing pre-split 4B chunks from $cachedHqDir"
-        Copy-Item (Join-Path $cachedHqDir "Galtransl-v4-4B-2601-Q5_K_S.gguf.part*") $HqDir -Force
-    } else {
-        $Temp4bDir = Join-Path $ProjectRoot "temp_4b"
-        $Temp4b = Join-Path $Temp4bDir "Galtransl-v4-4B-2601-Q5_K_S.gguf"
-        if (!(Test-Path $Temp4b) -or (Get-Item $Temp4b).Length -lt 2500000000) {
-            $galTranslUrl = Resolve-HuggingFaceUrl "https://huggingface.co/SakuraLLM/GalTransl-v4-4B-2601/resolve/main/Galtransl-v4-4B-2601-Q5_K_S.gguf"
-            Download-Resume $galTranslUrl $Temp4b
-        }
-        Write-Host "Splitting 4B GGUF into 500MB chunks..."
-        Get-ChildItem -Path $HqDir -ErrorAction SilentlyContinue | Remove-Item -Force
-        $chunkSize = 500 * 1024 * 1024
-        $expectedTotalBytes = (Get-Item $Temp4b).Length
-        $totalWritten = 0L
-        $inStream = [System.IO.File]::OpenRead($Temp4b)
-        $buffer = New-Object byte[] (4 * 1024 * 1024)
-        $partIndex = 0
-        try {
-            while ($inStream.Position -lt $inStream.Length) {
-                $partPath = Join-Path $HqDir ("Galtransl-v4-4B-2601-Q5_K_S.gguf.part{0:D2}" -f $partIndex)
-                $outStream = [System.IO.File]::Create($partPath)
-                $written = 0L
-                try {
-                    while ($written -lt $chunkSize -and $inStream.Position -lt $inStream.Length) {
-                        $toRead = [int][Math]::Min($buffer.Length, $chunkSize - $written)
-                        $n = $inStream.Read($buffer, 0, $toRead)
-                        if ($n -le 0) { break }
-                        $outStream.Write($buffer, 0, $n)
-                        $written += $n
-                    }
-                } finally { $outStream.Close() }
-                $totalWritten += $written
-                Write-Host ("  Wrote {0} ({1:N1} MB)" -f (Split-Path -Leaf $partPath), ($written / 1MB))
-                $partIndex++
+if ($Lite) {
+    Write-Host "Lite edition enabled: skipping GalTransl-v4-4B-2601 4B model download and packaging." -ForegroundColor Yellow
+} else {
+    $existingParts = Get-ChildItem -Path $HqDir -Filter "Galtransl-v4-4B-2601-Q5_K_S.gguf.part*" -File -ErrorAction SilentlyContinue
+    if (!$existingParts -or $existingParts.Count -lt 6) {
+        $cachedPart0 = Find-CachedAsset "app\src\main\assets\models\translator-hq" "Galtransl-v4-4B-2601-Q5_K_S.gguf.part00"
+        if ($cachedPart0) {
+            $cachedHqDir = Split-Path -Parent $cachedPart0
+            Write-Host "Reusing pre-split 4B chunks from $cachedHqDir"
+            Copy-Item (Join-Path $cachedHqDir "Galtransl-v4-4B-2601-Q5_K_S.gguf.part*") $HqDir -Force
+        } else {
+            $Temp4bDir = Join-Path $ProjectRoot "temp_4b"
+            $Temp4b = Join-Path $Temp4bDir "Galtransl-v4-4B-2601-Q5_K_S.gguf"
+            if (!(Test-Path $Temp4b) -or (Get-Item $Temp4b).Length -lt 2500000000) {
+                $galTranslUrl = Resolve-HuggingFaceUrl "https://huggingface.co/SakuraLLM/GalTransl-v4-4B-2601/resolve/main/Galtransl-v4-4B-2601-Q5_K_S.gguf"
+                Download-Resume $galTranslUrl $Temp4b
             }
-        } finally { $inStream.Close() }
+            Write-Host "Splitting 4B GGUF into 500MB chunks..."
+            Get-ChildItem -Path $HqDir -ErrorAction SilentlyContinue | Remove-Item -Force
+            $chunkSize = 500 * 1024 * 1024
+            $expectedTotalBytes = (Get-Item $Temp4b).Length
+            $totalWritten = 0L
+            $inStream = [System.IO.File]::OpenRead($Temp4b)
+            $buffer = New-Object byte[] (4 * 1024 * 1024)
+            $partIndex = 0
+            try {
+                while ($inStream.Position -lt $inStream.Length) {
+                    $partPath = Join-Path $HqDir ("Galtransl-v4-4B-2601-Q5_K_S.gguf.part{0:D2}" -f $partIndex)
+                    $outStream = [System.IO.File]::Create($partPath)
+                    $written = 0L
+                    try {
+                        while ($written -lt $chunkSize -and $inStream.Position -lt $inStream.Length) {
+                            $toRead = [int][Math]::Min($buffer.Length, $chunkSize - $written)
+                            $n = $inStream.Read($buffer, 0, $toRead)
+                            if ($n -le 0) { break }
+                            $outStream.Write($buffer, 0, $n)
+                            $written += $n
+                        }
+                    } finally { $outStream.Close() }
+                    $totalWritten += $written
+                    Write-Host ("  Wrote {0} ({1:N1} MB)" -f (Split-Path -Leaf $partPath), ($written / 1MB))
+                    $partIndex++
+                }
+            } finally { $inStream.Close() }
 
-        if ($totalWritten -ne $expectedTotalBytes -or $partIndex -lt 1) {
-            throw "4B GGUF split verification failed (written=$totalWritten, expected=$expectedTotalBytes, parts=$partIndex)."
+            if ($totalWritten -ne $expectedTotalBytes -or $partIndex -lt 1) {
+                throw "4B GGUF split verification failed (written=$totalWritten, expected=$expectedTotalBytes, parts=$partIndex)."
+            }
+            Remove-Item $Temp4bDir -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Host "Cleaned temporary directory: $Temp4bDir"
         }
-        Remove-Item $Temp4bDir -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Cleaned temporary directory: $Temp4bDir"
     }
 }
 
@@ -313,19 +325,47 @@ if ((Test-Path (Join-Path $ProjectRoot "gradlew.bat")) -and (Test-Path (Join-Pat
     throw "Neither gradlew.bat+gradle-wrapper.jar nor system gradle found. Install Gradle 8.9+ (or run 'gradle wrapper --gradle-version 8.9')."
 }
 
-$GradleMirrorArgs = @()
+$GradleArgs = @()
 if ($UseCnMirrors) {
-    $GradleMirrorArgs += "-PuseCnMirrors=true"
+    $GradleArgs += "-PuseCnMirrors=true"
+}
+if ($Lite) {
+    $GradleArgs += "-PsubnovaLite=true"
+}
+
+$ArchSuffix = ""
+$trimmedArmArch = if ($null -ne $ArmArch) { $ArmArch.Trim() } else { "" }
+if (![string]::IsNullOrWhiteSpace($trimmedArmArch)) {
+    $GradleArgs += "-PsubnovaArmArch=$trimmedArmArch"
+    $sanitizedArch = ($trimmedArmArch.ToLowerInvariant() -replace '[^a-z0-9._-]', '_').Trim('_')
+    if ([string]::IsNullOrWhiteSpace($sanitizedArch)) {
+        $sanitizedArch = "custom"
+    }
+    $ArchSuffix = "-arch-$sanitizedArch"
+} elseif ($Compat) {
+    $GradleArgs += "-PsubnovaArmArch=armv8.2-a+dotprod+fp16"
+    $ArchSuffix = "-compat"
+}
+
+if ($DisableKleidiAi) {
+    $GradleArgs += "-PsubnovaKleidiAi=false"
+    if ([string]::IsNullOrWhiteSpace($ArchSuffix)) {
+        $ArchSuffix = "-nokleidiai"
+    } else {
+        $ArchSuffix = "$ArchSuffix-nokleidiai"
+    }
 }
 
 Write-Host "Running unit tests via $GradleCmd (testDebugUnitTest --no-daemon)..." -ForegroundColor Cyan
-& $GradleCmd testDebugUnitTest --no-daemon @GradleMirrorArgs
+& $GradleCmd testDebugUnitTest --no-daemon @GradleArgs
 if ($LASTEXITCODE -ne 0) {
     throw "testDebugUnitTest failed!"
 }
 
-Write-Host "Running Gradle release build via $GradleCmd (--no-daemon --max-workers=2, pure ARM64 KleidiAI CPU)..." -ForegroundColor Cyan
-& $GradleCmd assembleRelease --no-daemon --max-workers=2 @GradleMirrorArgs
+$editionLabel = if ($Lite) { "Lite" } else { "Full" }
+$buildProfile = if ($DisableKleidiAi) { "ARM64 CPU, KleidiAI OFF" } else { "pure ARM64 KleidiAI CPU" }
+Write-Host "Running Gradle release build via $GradleCmd (--no-daemon --max-workers=2, $editionLabel edition, $buildProfile)..." -ForegroundColor Cyan
+& $GradleCmd assembleRelease --no-daemon --max-workers=2 @GradleArgs
 if ($LASTEXITCODE -ne 0) {
     throw "assembleRelease failed!"
 }
@@ -344,14 +384,16 @@ if (!$apk) {
     }
 }
 
+$editionSuffix = if ($Lite) { "-lite" } else { "" }
+$apkFileName = "SubNova-v10.0$editionSuffix$ArchSuffix.apk"
 $distDir = Join-Path $ProjectRoot "dist"
 New-Item -ItemType Directory -Path $distDir -Force | Out-Null
-$finalApk = Join-Path $distDir "SubNova-v10.0.apk"
+$finalApk = Join-Path $distDir $apkFileName
 Copy-Item $apk.FullName $finalApk -Force
 
 if ($CopyToDesktop) {
     $desktop = [Environment]::GetFolderPath("Desktop")
-    $desktopApk = Join-Path $desktop "SubNova-v10.0.apk"
+    $desktopApk = Join-Path $desktop $apkFileName
     Copy-Item $finalApk $desktopApk -Force
     Write-Host "Copied APK to Desktop: $desktopApk" -ForegroundColor Cyan
 }
@@ -363,4 +405,7 @@ if ($apkBytes -ge 4294967295) {
     throw "APK size ($apkBytes bytes) exceeds ZIP32 4,294,967,295-byte ceiling!"
 } elseif ($apkBytes -ge 4200000000) {
     Write-Warning "APK ($apkBytes bytes) is close to 4,294,967,295-byte ZIP32 ceiling!"
+}
+if ($Lite -and $apkBytes -ge 2147483648) {
+    Write-Warning "Lite APK ($apkBytes bytes) exceeds the GitHub Releases 2 GiB (2,147,483,648 bytes) single-asset limit!"
 }

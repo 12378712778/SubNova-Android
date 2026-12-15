@@ -113,7 +113,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var offlineEngine: SubtitleEngine
 
     private val settingsState = mutableStateOf(AppSettings())
-    private val hasHqTranslatorState = mutableStateOf(false)
+    private val hasHqTranslatorState = mutableStateOf<Boolean?>(null)
     private val selectedTabState = mutableIntStateOf(0)
     private val pendingVideoUriState = mutableStateOf<Uri?>(null)
     private val pendingVideoNameState = mutableStateOf<String?>(null)
@@ -186,7 +186,7 @@ class MainActivity : ComponentActivity() {
         if (uri != null) {
             runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             pendingVideoUriState.value = null
-            val useHq = pendingLocalUseHq
+            val useHq = pendingLocalUseHq && (hasHqTranslatorState.value == true)
             lifecycleScope.launch {
                 val pickedName = withContext(Dispatchers.IO) { queryDisplayName(uri) }
                 pendingVideoNameState.value = pickedName
@@ -236,8 +236,10 @@ class MainActivity : ComponentActivity() {
         } else {
             WarmupCoordinator.prefetchOfflineLlmFile(this)
         }
-        lifecycleScope.launch(Dispatchers.IO) {
-            hasHqTranslatorState.value = offlineEngine.hasHighQualityTranslator()
+        lifecycleScope.launch {
+            hasHqTranslatorState.value = withContext(Dispatchers.IO) {
+                offlineEngine.hasHighQualityTranslator()
+            }
         }
 
         val scheme = darkColorScheme(
@@ -275,7 +277,7 @@ class MainActivity : ComponentActivity() {
                             pendingVideoUriState.value = null
                             pendingVideoNameState.value = null
                             intent = Intent(this, MainActivity::class.java)
-                            launchLocalVideoProcessing(uri, useHq, name)
+                            launchLocalVideoProcessing(uri, useHq && (hasHqTranslatorState.value == true), name)
                         }
                     },
                     onClearPendingVideo = {
@@ -318,7 +320,7 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     onPickLocalVideo = { useHq ->
-                        pendingLocalUseHq = useHq
+                        pendingLocalUseHq = useHq && (hasHqTranslatorState.value == true)
                         WarmupCoordinator.prefetchOfflineLlmFile(this)
                         pickVideoLauncher.launch(arrayOf("video/*"))
                     },
@@ -447,6 +449,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchLocalVideoProcessing(uri: Uri, requestedHq: Boolean, displayName: String? = null) {
+        val effectiveHq = requestedHq && (hasHqTranslatorState.value == true)
         val knownName = displayName?.takeIf { it.isNotBlank() }
             ?: pendingVideoNameState.value?.takeIf { it.isNotBlank() }
         runWithOptionalOfflineNotifPermission {
@@ -462,7 +465,7 @@ class MainActivity : ComponentActivity() {
                 OfflineVideoSubtitleService.start(
                     this,
                     uri,
-                    useHighQuality = requestedHq,
+                    useHighQuality = effectiveHq,
                     displayName = knownName
                 )
             } else {
@@ -472,7 +475,7 @@ class MainActivity : ComponentActivity() {
                     OfflineVideoSubtitleService.start(
                         this@MainActivity,
                         uri,
-                        useHighQuality = requestedHq,
+                        useHighQuality = effectiveHq,
                         displayName = resolvedName
                     )
                 }
@@ -530,7 +533,7 @@ private fun SubNovaApp(
     settings: AppSettings,
     selectedTab: Int,
     onSelectTab: (Int) -> Unit,
-    hasHqTranslator: Boolean,
+    hasHqTranslator: Boolean?,
     pendingVideoUri: Uri?,
     pendingVideoName: String?,
     onProcessPendingVideo: (Boolean) -> Unit,
@@ -601,8 +604,8 @@ private fun SubNovaApp(
                     LocalVideoTab(
                         progress = videoProgress,
                         hasHqTranslator = hasHqTranslator,
-                        useHighQuality = useHighQuality,
-                        onUseHighQualityChange = { useHighQuality = it },
+                        useHighQuality = useHighQuality && (hasHqTranslator == true),
+                        onUseHighQualityChange = { useHighQuality = it && (hasHqTranslator == true) },
                         pendingVideoUri = pendingVideoUri,
                         pendingVideoName = pendingVideoName,
                         onProcessPendingVideo = onProcessPendingVideo,
@@ -750,7 +753,7 @@ private fun LiveTab(
 @Composable
 private fun LocalVideoTab(
     progress: LocalVideoProgress,
-    hasHqTranslator: Boolean,
+    hasHqTranslator: Boolean?,
     useHighQuality: Boolean,
     onUseHighQualityChange: (Boolean) -> Unit,
     pendingVideoUri: Uri?,
@@ -899,14 +902,16 @@ private fun LocalVideoTab(
                             ) {
                                 Text("1.5B 极速生成", maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            OutlinedButton(
-                                onClick = { onProcessPendingVideo(true) },
-                                enabled = !progress.isRunning && hasHqTranslator,
-                                modifier = Modifier.weight(1f).height(44.dp),
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp)
-                            ) {
-                                Text("4B 精翻生成", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (hasHqTranslator == true) {
+                                OutlinedButton(
+                                    onClick = { onProcessPendingVideo(true) },
+                                    enabled = !progress.isRunning,
+                                    modifier = Modifier.weight(1f).height(44.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp)
+                                ) {
+                                    Text("4B 精翻生成", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
@@ -923,24 +928,43 @@ private fun LocalVideoTab(
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("本地视频生成双语字幕版", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilterChip(
-                            selected = !useHighQuality,
-                            onClick = { onUseHighQualityChange(false) },
-                            enabled = !progress.isRunning,
-                            label = { Text("1.5B 极速（几秒出片）") }
-                        )
-                        FilterChip(
-                            selected = useHighQuality && hasHqTranslator,
-                            onClick = { if (hasHqTranslator) onUseHighQualityChange(true) },
-                            enabled = !progress.isRunning && hasHqTranslator,
-                            label = { Text(if (hasHqTranslator) "4B 精翻" else "4B (未内置)") }
-                        )
+                    val effectiveUseHighQuality = useHighQuality && (hasHqTranslator == true)
+                    when (hasHqTranslator) {
+                        true -> {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                FilterChip(
+                                    selected = !effectiveUseHighQuality,
+                                    onClick = { onUseHighQualityChange(false) },
+                                    enabled = !progress.isRunning,
+                                    label = { Text("1.5B 极速（几秒出片）") }
+                                )
+                                FilterChip(
+                                    selected = effectiveUseHighQuality,
+                                    onClick = { onUseHighQualityChange(true) },
+                                    enabled = !progress.isRunning,
+                                    label = { Text("4B 精翻") }
+                                )
+                            }
+                        }
+                        false -> {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f)
+                            ) {
+                                Text(
+                                    text = "Lite 版（Sakura-1.5B 极速模式）",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                        null -> Unit
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
-                            onClick = { onPickVideo(useHighQuality) },
+                            onClick = { onPickVideo(effectiveUseHighQuality) },
                             enabled = !progress.isRunning,
                             modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(14.dp)

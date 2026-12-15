@@ -237,10 +237,10 @@ object WarmupCoordinator {
                 val prevPrio = runCatching { Process.getThreadPriority(Process.myTid()) }.getOrNull()
                 runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
                 try {
-                    val hqDir = BundledModelExtractor.subDir(appCtx, "translator-hq")
-                    val targetFile = hqDir.listFiles().orEmpty().firstOrNull {
+                    val hqDir = BundledModelExtractor.existingSubDir(appCtx, "translator-hq")
+                    val targetFile = hqDir?.listFiles().orEmpty().firstOrNull {
                         it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024
-                    } ?: BundledModelExtractor.subDir(appCtx, "translator").listFiles().orEmpty().firstOrNull {
+                    } ?: BundledModelExtractor.existingSubDir(appCtx, "translator")?.listFiles().orEmpty().firstOrNull {
                         it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024
                     }
                     val path = targetFile?.absolutePath ?: return@launch
@@ -265,6 +265,7 @@ object WarmupCoordinator {
         useHighQuality: Boolean = false
     ): Long {
         val appCtx = context.applicationContext
+        val effectiveHq = useHighQuality && BundledModelExtractor.hasBundledOrExtractedHqTranslator(appCtx)
         val engine = getOrTrackEngine(appCtx)
 
         var sessionId = 0L
@@ -283,7 +284,7 @@ object WarmupCoordinator {
             prefetchJob = null
 
             val oldLlm = llmJob
-            val willNotReuseLiveLlm = useHighQuality ||
+            val willNotReuseLiveLlm = effectiveHq ||
                 activeLlmIsHq ||
                 settings.translatorBackend != TranslatorBackend.BUILTIN_SAKURA_JNI
             if (oldLlm?.isActive == true && willNotReuseLiveLlm) {
@@ -394,6 +395,7 @@ object WarmupCoordinator {
         onStageText: (String) -> Unit
     ) {
         val appCtx = context.applicationContext
+        val effectiveHq = useHighQuality && BundledModelExtractor.hasBundledOrExtractedHqTranslator(appCtx)
         val engine = getOrTrackEngine(appCtx)
         if (settings.translatorBackend != TranslatorBackend.BUILTIN_SAKURA_JNI ||
             !NativeLlamaTranslator.isNativeLibraryLoaded
@@ -420,7 +422,7 @@ object WarmupCoordinator {
 
             val runningLiveLlm = llmJob
             if (runningLiveLlm?.isActive == true) {
-                if (useHighQuality || activeLlmIsHq) {
+                if (effectiveHq || activeLlmIsHq) {
                     // 4B offline (or mismatched live 4B): abort in-flight live init in ~50ms and join before loading.
                     llmJob = null
                     evictionGen++
@@ -481,7 +483,7 @@ object WarmupCoordinator {
 
         ensureOfflineSessionActive(sessionId)
         withContext(Dispatchers.IO) {
-            if (useHighQuality) {
+            if (effectiveHq) {
                 BundledModelExtractor.ensureHqExtracted(appCtx, onStageText)
             } else {
                 BundledModelExtractor.ensureTranslatorExtracted(appCtx, onStageText)
@@ -491,11 +493,11 @@ object WarmupCoordinator {
             readLock.lock()
             try {
                 ensureOfflineSessionActive(sessionId)
-                onStageText("正在加载 ${if (useHighQuality) "4B" else "1.5B"} 翻译引擎…")
+                onStageText("正在加载 ${if (effectiveHq) "4B" else "1.5B"} 翻译引擎…")
                 withDisplayPriority {
                     engine.nativeLlama.ensureLoaded(
                         threads = settings.cpuThreads.coerceIn(2, 8),
-                        preferHighQuality = useHighQuality,
+                        preferHighQuality = effectiveHq,
                         isOffline = true
                     )
                 }
@@ -545,6 +547,9 @@ object WarmupCoordinator {
         onStageText: (String) -> Unit
     ) {
         val appCtx = context.applicationContext
+        val hasHq = BundledModelExtractor.hasBundledOrExtractedHqTranslator(appCtx)
+        val effectiveHq = useHighQuality && hasHq
+        val effectiveLiveHq = settings.preferHighQualityLive && hasHq
         val engine = getOrTrackEngine(appCtx)
 
         var canReuseLive = false
@@ -560,9 +565,9 @@ object WarmupCoordinator {
             idleEvictJob = null
             asrIdleEvictJob?.cancel()
             asrIdleEvictJob = null
-            canReuseLive = !useHighQuality &&
-                !settings.preferHighQualityLive &&
-                activeLiveKey?.preferHighQualityLive != true
+            canReuseLive = !effectiveHq &&
+                !effectiveLiveHq &&
+                !(activeLiveKey != null && activeLlmIsHq)
             if (!canReuseLive) {
                 val oldAsr = asrJob
                 val oldLlm = llmJob
@@ -575,7 +580,7 @@ object WarmupCoordinator {
                 asrLoadGen.incrementAndGet()
                 llmLoadGen.incrementAndGet()
                 val preemptCause = WarmupEvictedException(
-                    if (useHighQuality) "Preempted by offline HQ video" else "Preempted by offline 1.5B video"
+                    if (effectiveHq) "Preempted by offline HQ video" else "Preempted by offline 1.5B video"
                 )
                 asrReadyDeferred?.cancel(preemptCause)
                 asrReadyDeferred = null
@@ -637,7 +642,7 @@ object WarmupCoordinator {
                     if (settings.translatorBackend == TranslatorBackend.BUILTIN_SAKURA_JNI &&
                         NativeLlamaTranslator.isNativeLibraryLoaded
                     ) {
-                        if (useHighQuality) {
+                        if (effectiveHq) {
                             BundledModelExtractor.ensureHqExtracted(appCtx, onStageText)
                         } else {
                             BundledModelExtractor.ensureTranslatorExtracted(appCtx, onStageText)
@@ -645,10 +650,10 @@ object WarmupCoordinator {
                         val readLock = llmLifecycleLock.readLock()
                         readLock.lock()
                         try {
-                            onStageText("正在加载 ${if (useHighQuality) "4B" else "1.5B"} 翻译引擎…")
+                            onStageText("正在加载 ${if (effectiveHq) "4B" else "1.5B"} 翻译引擎…")
                             engine.nativeLlama.ensureLoaded(
                                 settings.cpuThreads.coerceIn(2, 8),
-                                preferHighQuality = useHighQuality,
+                                preferHighQuality = effectiveHq,
                                 isOffline = true
                             )
                         } finally {
@@ -960,6 +965,7 @@ object WarmupCoordinator {
         allowDuringOffline: Boolean = false
     ): Pair<CompletableDeferred<Unit>, CompletableDeferred<Unit>> {
         appContext = appCtx
+        val effectiveHq = settings.preferHighQualityLive && BundledModelExtractor.hasBundledOrExtractedHqTranslator(appCtx)
         val key = liveKeyFor(settings)
         synchronized(stateLock) {
             if (!allowDuringOffline && offlineVideoActive) {
@@ -977,7 +983,7 @@ object WarmupCoordinator {
             val existingLlmDef = llmReadyDeferred
             val existingAsrJob = asrJob
             val existingLlmJob = llmJob
-            if (activeLiveKey == key && existingAsrDef != null && existingLlmDef != null) {
+            if (activeLiveKey == key && activeLlmIsHq == effectiveHq && existingAsrDef != null && existingLlmDef != null) {
                 if (asrCompletedOk && llmCompletedOk &&
                     existingAsrDef.isCompleted && !existingAsrDef.isCancelled &&
                     existingLlmDef.isCompleted && !existingLlmDef.isCancelled &&
@@ -1009,7 +1015,7 @@ object WarmupCoordinator {
             val t0 = System.nanoTime()
             liveWarmupStartNanos = t0
             activeLiveKey = key
-            activeLlmIsHq = key.preferHighQualityLive
+            activeLlmIsHq = effectiveHq
             asrReadyDeferred = asrDef
             llmReadyDeferred = llmDef
             asrCompletedOk = false
@@ -1103,9 +1109,8 @@ object WarmupCoordinator {
                         throw CancellationException("Superseded warmup")
                     }
                     if (settings.translatorBackend == TranslatorBackend.BUILTIN_SAKURA_JNI) {
-                        val useHq = key.preferHighQualityLive
                         try {
-                            if (useHq) {
+                            if (effectiveHq) {
                                 BundledModelExtractor.ensureHqExtracted(appCtx) { msg ->
                                     if (myLlmGen == llmLoadGen.get()) {
                                         activeExtractListener?.invoke(msg)
@@ -1131,9 +1136,9 @@ object WarmupCoordinator {
                             if (myLlmGen != llmLoadGen.get()) throw CancellationException("Superseded warmup")
                             withDisplayPriority {
                                 if (NativeLlamaTranslator.isNativeLibraryLoaded &&
-                                    engine.nativeLlama.findBundledGguf(preferHighQuality = useHq) != null
+                                    engine.nativeLlama.findBundledGguf(preferHighQuality = effectiveHq) != null
                                 ) {
-                                    engine.nativeLlama.ensureLoaded(key.cpuThreads, preferHighQuality = useHq)
+                                    engine.nativeLlama.ensureLoaded(key.cpuThreads, preferHighQuality = effectiveHq)
                                 }
                             }
                         } finally {

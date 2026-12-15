@@ -174,9 +174,10 @@ class LocalVideoSubtitleProcessor(
     suspend fun processVideo(
         uri: Uri,
         settings: AppSettings,
-        useHighQuality: Boolean = true,
+        useHighQuality: Boolean = false,
         isCurrentRun: () -> Boolean = { true }
     ) = withContext(Dispatchers.IO) {
+        val effectiveHq = useHighQuality && subtitleEngine.hasHighQualityTranslator()
         val progressWatermarkLock = Any()
         var maxReportedProgress = 0f
 
@@ -198,7 +199,7 @@ class LocalVideoSubtitleProcessor(
         updateProgressIfCurrent {
             it.copy(
                 isRunning = true,
-                stageText = if (useHighQuality) "正在准备高配 4B 精翻引擎…" else "正在准备极速 1.5B 引擎…",
+                stageText = if (effectiveHq) "正在准备高配 4B 精翻引擎…" else "正在准备极速 1.5B 引擎…",
                 progress = initialProgress,
                 completedSegments = 0,
                 totalSegments = 0,
@@ -221,16 +222,16 @@ class LocalVideoSubtitleProcessor(
                 throw IllegalStateException("无法打开视频文件，请重新选择或分享视频文件")
             }
             // Force preferHighQualityLive = false so SubtitleEngine's (preferHighQuality7B || settings.preferHighQualityLive)
-            // always equals useHighQuality across batch translation, single-line fallback, and cache key isHq.
+            // always equals effectiveHq across batch translation, single-line fallback, and cache key isHq.
             val offlineSettings = settings.copy(
                 cpuThreads = 6,
                 preferHighQualityLive = false
             )
-            val modelTag = if (useHighQuality) "4B" else "1.5B"
+            val modelTag = if (effectiveHq) "4B" else "1.5B"
             offlineSessionId = WarmupCoordinator.beginOfflineSession(
                 context = context,
                 settings = offlineSettings,
-                useHighQuality = useHighQuality
+                useHighQuality = effectiveHq
             )
             subtitleEngine.clearSessionCache()
 
@@ -308,7 +309,7 @@ class LocalVideoSubtitleProcessor(
                     WarmupCoordinator.ensureOfflineLlmReady(
                         context = context,
                         settings = offlineSettings,
-                        useHighQuality = useHighQuality,
+                        useHighQuality = effectiveHq,
                         sessionId = offlineSessionId
                     ) { msg ->
                         updateProgressIfCurrent { p ->
@@ -326,7 +327,7 @@ class LocalVideoSubtitleProcessor(
                     var segIndex = 0
                     var lastDecodeUiMs = 0L
                     var asrReadyAwaited = false
-                    val releaseVadOnFinish = useHighQuality && !WarmupCoordinator.isHighRamDevice(context)
+                    val releaseVadOnFinish = effectiveHq && !WarmupCoordinator.isHighRamDevice(context)
                     try {
                         streamDecodeAndSegment(
                             uri = uri,
@@ -409,7 +410,7 @@ class LocalVideoSubtitleProcessor(
                             asrReadyAwaited = true
                         }
                         decodeFinished.set(true)
-                        if (useHighQuality) {
+                        if (effectiveHq) {
                             try {
                                 WarmupCoordinator.releaseAsrFor4bMemory(context, subtitleEngine)
                             } catch (ce: CancellationException) {
@@ -512,7 +513,7 @@ class LocalVideoSubtitleProcessor(
                                 transcript = chunk.transcript,
                                 settings = offlineSettings,
                                 recentContext = ctxSnapshot,
-                                preferHighQuality7B = useHighQuality
+                                preferHighQuality7B = effectiveHq
                             )
                             if (instant != null) {
                                 curSlots.add(BatchSlot.Resolved(chunk, instant))
@@ -601,7 +602,7 @@ class LocalVideoSubtitleProcessor(
                             subtitleEngine.translateParallelBatchesOffline(
                                 batches = parallelInputs,
                                 settings = offlineSettings,
-                                preferHighQuality = useHighQuality
+                                preferHighQuality = effectiveHq
                             )
                         } else {
                             emptyList()
@@ -636,11 +637,11 @@ class LocalVideoSubtitleProcessor(
                                         translated = hit,
                                         settings = offlineSettings,
                                         recentContext = generated.takeLast(3),
-                                        preferHighQuality7B = useHighQuality
+                                        preferHighQuality7B = effectiveHq
                                     )
                                 } else {
                                     if (pPos != null && batchOut != null) {
-                                        Log.w(TAG, "Parallel batch missed unique slot $uIdx (hq=$useHighQuality); falling back to single-line")
+                                        Log.w(TAG, "Parallel batch missed unique slot $uIdx (hq=$effectiveHq); falling back to single-line")
                                     }
                                     coroutineContext.ensureActive()
                                     val st = System.currentTimeMillis()
@@ -649,7 +650,7 @@ class LocalVideoSubtitleProcessor(
                                         settings = offlineSettings,
                                         recentContext = generated.takeLast(3),
                                         onPartial = null,
-                                        preferHighQuality7B = useHighQuality,
+                                        preferHighQuality7B = effectiveHq,
                                         isDraft = false,
                                         isOffline = true
                                     ).first

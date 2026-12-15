@@ -48,9 +48,12 @@ object BundledModelExtractor {
         return dir
     }
 
+    fun existingSubDir(context: Context, name: String): File? =
+        File(modelsRoot(context), name).takeIf { it.isDirectory }
+
     fun hasBundledOrExtractedHqTranslator(context: Context): Boolean {
-        val hqDir = subDir(context, "translator-hq")
-        if (hqDir.listFiles().orEmpty().any { it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024 }) {
+        val hqDir = existingSubDir(context, "translator-hq")
+        if (hqDir?.listFiles().orEmpty().any { it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024 }) {
             return true
         }
         val bundled = runCatching { context.assets.list("models/translator-hq") }.getOrNull().orEmpty()

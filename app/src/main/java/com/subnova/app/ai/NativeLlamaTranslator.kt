@@ -146,13 +146,13 @@ class NativeLlamaTranslator(private val context: Context) {
 
     fun findBundledGguf(preferHighQuality: Boolean = false): File? {
         if (preferHighQuality) {
-            val hqDir = BundledModelExtractor.subDir(context, "translator-hq")
-            hqDir.listFiles().orEmpty().firstOrNull {
+            val hqDir = BundledModelExtractor.existingSubDir(context, "translator-hq")
+            hqDir?.listFiles().orEmpty().firstOrNull {
                 it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024
             }?.let { return it }
         }
-        val dir = BundledModelExtractor.subDir(context, "translator")
-        return dir.listFiles().orEmpty().firstOrNull {
+        val dir = BundledModelExtractor.existingSubDir(context, "translator")
+        return dir?.listFiles().orEmpty().firstOrNull {
             it.isFile && it.name.lowercase().endsWith(".gguf") && it.length() > 1024 * 1024
         }
     }

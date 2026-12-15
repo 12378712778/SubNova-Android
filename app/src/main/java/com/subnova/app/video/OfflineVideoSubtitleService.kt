@@ -77,7 +77,7 @@ class OfflineVideoSubtitleService : Service() {
         fun start(
             context: Context,
             videoUri: Uri,
-            useHighQuality: Boolean,
+            useHighQuality: Boolean = false,
             displayName: String? = null
         ) {
             val intent = Intent(context, OfflineVideoSubtitleService::class.java).apply {
@@ -166,7 +166,7 @@ class OfflineVideoSubtitleService : Service() {
                     return START_NOT_STICKY
                 }
 
-                val useHighQuality = intent.getBooleanExtra(EXTRA_USE_HIGH_QUALITY, true)
+                val useHighQuality = intent.getBooleanExtra(EXTRA_USE_HIGH_QUALITY, false)
                 val displayName = intent.getStringExtra(EXTRA_DISPLAY_NAME)?.takeIf { it.isNotBlank() }
 
                 handleStartProcessing(videoUri, useHighQuality, displayName)

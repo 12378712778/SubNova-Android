@@ -49,6 +49,7 @@ app/src/main/assets/models/
 temp_*
 *.hprof
 *.log
+RELEASE_NOTES_v10.0.0.md
 
 # OS metadata
 .DS_Store

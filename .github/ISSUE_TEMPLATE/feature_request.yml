@@ -1,37 +1,46 @@
 name: Feature Request
-description: Suggest a new capability, language pair, or optimization
+description: Suggest a new feature, language pair, model optimization, or workflow improvement for SubNova
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Ideas are welcome — especially language pairs, codec/container support and ARM performance work.
   - type: dropdown
     id: category
     attributes:
       label: Category
+      description: Select the area that best fits your feature request.
       options:
-        - Translation / ASR Model (e.g. English, Korean)
-        - Subtitle UI / Overlay
-        - Codec / Container
-        - ARM Performance
+        - Real-Time Floating Subtitles
+        - Offline Video Hardsub (Media3)
+        - Multilingual / Model Support
+        - ARM64 Performance & Build System
+        - Ecosystem / VidSave Integration
+        - UI / UX
         - Other
     validations:
       required: true
+
   - type: textarea
     id: use_case
     attributes:
       label: Use Case
-      description: What problem are you trying to solve? Who benefits from it?
-      placeholder: I watch ... and want to ...
+      description: What problem or workflow are you trying to solve?
+      placeholder: "e.g., I frequently watch English/Korean lectures offline and want to..."
     validations:
       required: true
+
   - type: textarea
-    id: proposal
+    id: proposed_solution
     attributes:
       label: Proposed Solution
-      description: How would you like it to work? Optional implementation ideas are welcome.
-      placeholder: It would be great if ...
+      description: Describe the behavior, UI, or build/configuration option you would like to see.
+      placeholder: "e.g., Add a build-time prompt preset or toggle for..."
     validations:
       required: true
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional Context
+      description: Optional — add any mockups, upstream model links, device constraints, or references.
+    validations:
+      required: false

@@ -15,8 +15,15 @@ val subnovaArmArch = providers.gradleProperty("subnovaArmArch").orNull?.takeIf {
 val subnovaKleidiAi = providers.gradleProperty("subnovaKleidiAi").orNull
     ?.trim()
     ?.lowercase()
+    ?.takeIf { it.isNotBlank() }
     ?.toBooleanStrictOrNull()
     ?: true
+val subnovaLite = providers.gradleProperty("subnovaLite").orNull
+    ?.trim()
+    ?.lowercase()
+    ?.takeIf { it.isNotBlank() }
+    ?.toBooleanStrictOrNull()
+    ?: false
 
 if (!hasLocalLlamaCpp) {
     logger.warn(
@@ -56,7 +63,8 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = 100
-        versionName = "10.0.0"
+        versionName = if (subnovaLite) "10.0.0-lite" else "10.0.0"
+        buildConfigField("boolean", "IS_LITE_EDITION", subnovaLite.toString())
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -125,6 +133,13 @@ android {
 
     androidResources {
         noCompress += listOf("onnx", "gguf", "bin", "txt", "part00", "part01", "part02", "part03", "part04", "part05", "part06", "part07", "part08", "part09")
+        if (subnovaLite) {
+            ignoreAssetsPatterns += listOf(
+                "!.svn", "!.git", "!.ds_store", "!*.scc", ".*",
+                "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
+                "!<dir>translator-hq"
+            )
+        }
     }
 
     buildTypes {
@@ -151,6 +166,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

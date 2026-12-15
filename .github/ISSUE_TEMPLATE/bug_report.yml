@@ -1,65 +1,64 @@
 name: Bug Report
-description: Report a crash, SIGILL, or wrong subtitle / translation behavior
+description: Report a crash, SIGILL error, subtitle/hardsub bug, or build issue in SubNova
 title: "[Bug]: "
 labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        SubNova runs 100% offline on-device, so device details matter a lot for reproduction.
-        If the app crashes at startup, please also read the SIGILL hardware note in [README](https://github.com/12378712778/SubNova-Android#readme).
   - type: input
-    id: device
+    id: device_soc
     attributes:
       label: Device & SoC Model
-      description: Phone model and chipset, e.g. "iQOO 15 (Snapdragon 8 Elite / SM8850)".
-      placeholder: Brand Model (SoC)
+      description: Please provide your phone model and SoC (e.g., Xiaomi 15 / Snapdragon 8 Elite, Pixel 8 / Tensor G3, Dimensity 9300).
+      placeholder: "e.g., OnePlus 13 / Snapdragon 8 Elite (SM8850), 16GB RAM"
     validations:
       required: true
+
   - type: input
     id: android_version
     attributes:
       label: Android Version / ROM
-      description: e.g. "Android 15, OriginOS 5.0".
-      placeholder: Android 15 / OriginOS 5.0
+      description: Android OS version and OEM ROM / custom ROM version.
+      placeholder: "e.g., Android 15 / ColorOS 15"
     validations:
       required: true
+
   - type: input
-    id: app_version
+    id: app_version_flags
     attributes:
-      label: App Version & Build Flags (-PsubnovaArmArch)
-      description: Release version plus the Gradle property used at build time, e.g. "v10.0.0, default armv8.6-a+i8mm+bf16".
-      placeholder: v10.0.0, -PsubnovaArmArch=...
+      label: App Version & Build Flags (-PsubnovaArmArch / Full vs Lite)
+      description: Specify the APK edition (Full / Lite / Lite-Compat) and any Gradle/PowerShell build flags used if self-built.
+      placeholder: "e.g., v10.0.0 Lite-Compat (-PsubnovaLite=true -PsubnovaArmArch=armv8-a -PsubnovaKleidiAi=false)"
     validations:
       required: true
+
   - type: dropdown
-    id: mode
+    id: operating_mode
     attributes:
       label: Operating Mode
+      description: Which workflow were you using when the issue occurred?
       options:
-        - Live Captions (floating overlay)
+        - Real-Time Floating Subtitles
         - Offline Video Hardsub
-        - Both
-        - Startup / model loading
+        - Build & Compilation
     validations:
       required: true
+
   - type: textarea
-    id: steps
+    id: steps_to_reproduce
     attributes:
       label: Steps to Reproduce
-      description: What did you do, what did you expect, and what happened instead?
+      description: Describe the exact steps to reproduce the issue, plus expected vs. actual behavior.
       placeholder: |
-        1. ...
-        2. ...
-        Expected: ...
-        Actual: ...
+        1. Open SubNova (or share video from VidSave)
+        2. Select ...
+        3. Observe crash / error ...
     validations:
       required: true
+
   - type: textarea
-    id: logs
+    id: logcat_output
     attributes:
       label: SIGILL / Crash / Logcat Output
-      description: Optional. Paste relevant logcat lines, especially any "signal 4 (SIGILL)" or FATAL EXCEPTION blocks.
+      description: Optional — paste relevant `adb logcat`, tombstone/SIGILL stack trace, or Gradle/CMake error logs.
       render: shell
     validations:
       required: false
