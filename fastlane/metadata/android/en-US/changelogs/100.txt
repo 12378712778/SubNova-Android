@@ -1,0 +1,5 @@
+v10.0.0:
+- Added SubNova Lite-Compat edition (~1.34 GiB, ARMv8.2+, bundled Silero VAD + SenseVoice-Small + Sakura-1.5B).
+- Upgraded offline hardsub pipeline to Media3 1.5.1 with GPU HDR10/HLG linear-light compositing, 1.5GB+ MediaStore SAF export, and lossless audio passthrough.
+- Added T=0 parallel ASR+LLM warmup with native posix_fadvise/readahead() prefetch and 349 O(1) fast-path phrases (<0.05ms).
+- Enforced OS-level Zero-INTERNET privacy via GitHub Actions CI.

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub for Android</title>
-  <meta name="description" content="SubNova is an open-source, 100% offline Android app for real-time floating bilingual subtitles and Media3 GPU hardsub video export. Zero INTERNET permission, ARM64 KleidiAI + i8mm accelerated, HDR10/HLG linear-light compositing.">
+  <title>SubNova — Japanese to Chinese Offline Video Translator, Live Captions &amp; Android GPU Hardsub</title>
+  <meta name="description" content="SubNova is a 100% offline Japanese to Chinese offline video translator and real-time speech translation app for Android. Delivers zero-INTERNET live captions and Media3 Android GPU hardsub export for raw anime, J-dramas, VTuber streams, and local videos.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://12378712778.github.io/SubNova-Android/">
   <link rel="alternate" hreflang="en" href="https://12378712778.github.io/SubNova-Android/">
@@ -12,41 +12,93 @@
   <link rel="alternate" hreflang="x-default" href="https://12378712778.github.io/SubNova-Android/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SubNova">
-  <meta property="og:title" content="SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub for Android">
-  <meta property="og:description" content="100% offline real-time floating bilingual subtitles and Media3 1.5.1 GPU hardsub video export on Android. Zero INTERNET permission, ARM64 KleidiAI + i8mm accelerated.">
+  <meta property="og:title" content="SubNova — Japanese to Chinese Offline Video Translator, Live Captions &amp; Android GPU Hardsub">
+  <meta property="og:description" content="100% offline real-time speech translation, live captions, and Media3 1.5.1 Android GPU hardsub export. Zero INTERNET permission, ARM64 KleidiAI + i8mm accelerated.">
   <meta property="og:url" content="https://12378712778.github.io/SubNova-Android/">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="SubNova — Zero-INTERNET Offline Bilingual Subtitles &amp; GPU Hardsub">
-  <meta name="twitter:description" content="Open-source 100% offline Android subtitle &amp; GPU hardsub engine powered by SenseVoice, Sakura-1.5B / GalTransl-4B, and llama.cpp + ARM KleidiAI.">
+  <meta name="twitter:title" content="SubNova — Japanese to Chinese Offline Video Translator &amp; Android GPU Hardsub">
+  <meta name="twitter:description" content="Open-source 100% offline Android real-time speech translation, live captions, and GPU hardsub engine powered by SenseVoice, Sakura-1.5B / GalTransl-4B, and llama.cpp + ARM KleidiAI.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SubNova",
-    "alternateName": "SubNova-Android",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Android 10+",
-    "softwareVersion": "10.0.0",
-    "license": "https://opensource.org/licenses/MIT",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "100% offline Android bilingual subtitle overlay and Media3 1.5.1 GPU hardsub video exporter with zero INTERNET permission, ARM64 KleidiAI + i8mm acceleration, 349 O(1) fast-path phrases, HDR10/HLG linear-light compositing, and lossless audio passthrough.",
-    "url": "https://12378712778.github.io/SubNova-Android/",
-    "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
-    "codeRepository": "https://github.com/12378712778/SubNova-Android",
-    "featureList": [
-      "Zero INTERNET and zero broad storage permissions (CI-verified)",
-      "Real-time floating bilingual subtitle overlay via AudioPlaybackCapture",
-      "349 built-in O(1) Japanese fast-path entries (<0.05ms bypass)",
-      "On-device Silero VAD + SenseVoice-Small + Sakura-1.5B / GalTransl-4B",
-      "llama.cpp + ARM KleidiAI + i8mm + native posix_fadvise/readahead() warmup",
-      "Media3 1.5.1 GPU hardsub export for 1.5GB+ videos with HDR10/HLG linear-light shader and lossless audio passthrough"
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SubNova",
+        "alternateName": "SubNova-Android",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android 10+",
+        "softwareVersion": "10.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "12378712778",
+          "url": "https://github.com/12378712778"
+        },
+        "sameAs": "https://github.com/12378712778/SubNova-Android",
+        "isRelatedTo": {
+          "@type": "SoftwareApplication",
+          "name": "VidSave",
+          "url": "https://12378712778.github.io/VidSave/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "100% offline Japanese to Chinese offline video translator, real-time speech translation live captions overlay, and Media3 1.5.1 Android GPU hardsub exporter with zero INTERNET permission, ARM64 KleidiAI + i8mm acceleration, 349 O(1) fast-path phrases, HDR10/HLG linear-light compositing, and lossless audio passthrough.",
+        "url": "https://12378712778.github.io/SubNova-Android/",
+        "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
+        "codeRepository": "https://github.com/12378712778/SubNova-Android",
+        "featureList": [
+          "Zero INTERNET and zero broad storage permissions (CI-verified)",
+          "Real-time speech translation & floating live captions via AudioPlaybackCapture",
+          "349 built-in O(1) Japanese fast-path entries (<0.05ms bypass)",
+          "On-device Silero VAD + SenseVoice-Small (Whisper alternative) + Sakura-1.5B / GalTransl-4B",
+          "llama.cpp + ARM KleidiAI + i8mm + native posix_fadvise/readahead() warmup",
+          "Media3 1.5.1 Android GPU hardsub export for 1.5GB+ videos with HDR10/HLG linear-light shader and lossless audio passthrough"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does SubNova ever connect to the internet or upload audio/video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. SubNova declares zero android.permission.INTERNET and zero ACCESS_NETWORK_STATE permissions in AndroidManifest.xml (enforced automatically by GitHub Actions CI), so Android blocks all network access at the OS level."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is the Lite-Compat APK ~1.34 GiB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because SubNova has zero network permission and downloads nothing after installation, all required on-device AI models (Silero VAD, SenseVoice-Small INT8, and Sakura-1.5B GGUF) are bundled directly inside the APK so it works out of the box in airplane mode."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why SenseVoice instead of Whisper? (Whisper alternative)",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SenseVoice-Small INT8 ONNX uses a non-autoregressive architecture that achieves significantly lower latency on mobile CPUs than Whisper while delivering stronger accuracy and stability on CJK languages and spoken anime dialogue."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does SubNova work with VidSave?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "After saving a local video with VidSave, tap Android Share and select SubNova to launch the offline Media3 GPU hardsub pipeline directly, burning bilingual subtitles locally without any cloud uploads."
+            }
+          }
+        ]
+      }
     ]
   }
   </script>
@@ -82,7 +134,6 @@
     a:hover { text-decoration: underline; }
     .container { max-width: var(--max-w); margin: 0 auto; padding: 0 20px; }
 
-    /* Top Navigation */
     header {
       position: sticky;
       top: 0;
@@ -149,7 +200,6 @@
       color: var(--accent);
     }
 
-    /* Hero */
     .hero {
       padding: 76px 0 56px;
       text-align: center;
@@ -195,16 +245,16 @@
       -webkit-text-fill-color: transparent;
     }
     .subtitle {
-      font-size: clamp(1rem, 2.1vw, 1.18rem);
+      font-size: clamp(1rem, 2.1vw, 1.16rem);
       color: var(--text-muted);
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto 34px;
     }
     .cta-group {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 14px;
     }
     .btn {
@@ -212,10 +262,10 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 14px 26px;
+      padding: 14px 24px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { text-decoration: none; transform: translateY(-1px); }
@@ -225,6 +275,12 @@
       box-shadow: 0 10px 30px rgba(56, 189, 248, 0.28);
     }
     .btn-primary:hover { box-shadow: 0 14px 36px rgba(56, 189, 248, 0.38); }
+    .btn-obtainium {
+      background: rgba(124, 58, 237, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+    .btn-obtainium:hover { border-color: #a78bfa; background: rgba(124, 58, 237, 0.24); }
     .btn-secondary {
       background: var(--bg-elev);
       color: var(--text);
@@ -234,13 +290,11 @@
     .cta-note {
       font-size: 0.85rem;
       color: var(--text-muted);
+      margin-top: 6px;
     }
 
-    /* Sections */
     section { padding: 44px 0; }
-    .section-head {
-      margin-bottom: 26px;
-    }
+    .section-head { margin-bottom: 26px; }
     .section-label {
       display: inline-block;
       font-size: 0.78rem;
@@ -262,7 +316,6 @@
       font-size: 0.98rem;
     }
 
-    /* Feature Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -305,7 +358,6 @@
       color: #e2e8f0;
     }
 
-    /* Editions table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -330,7 +382,6 @@
     td { color: var(--text-muted); }
     tr:last-child td { border-bottom: none; }
 
-    /* VidSave Banner */
     .callout {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(129, 140, 248, 0.10));
       border: 1px solid var(--border-strong);
@@ -346,7 +397,6 @@
     .callout h3 { font-size: 1.25rem; margin-bottom: 8px; }
     .callout p { color: var(--text-muted); font-size: 0.95rem; }
 
-    /* FAQ */
     .faq-list { display: grid; gap: 12px; }
     details {
       background: var(--bg-elev);
@@ -379,7 +429,6 @@
       font-size: 0.94rem;
     }
 
-    /* License Box */
     .license-box {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -396,7 +445,6 @@
       gap: 8px;
     }
 
-    /* Footer */
     footer {
       margin-top: 40px;
       border-top: 1px solid var(--border);
@@ -453,13 +501,16 @@
         <span class="pill blue">v10.0.0 · Android 10+ (ARM64)</span>
         <span class="pill">MIT Source · CC-BY-NC-SA-4.0 Weights</span>
       </div>
-      <h1>100% Offline Bilingual Subtitles &amp; GPU Hardsub Engine for Android</h1>
+      <h1>100% Offline Japanese to Chinese Video Translator, Live Captions &amp; Android GPU Hardsub</h1>
       <p class="subtitle">
-        Real-time floating subtitles and full-length Media3 GPU hardsub video export—running completely on-device with Silero VAD, SenseVoice-Small, Sakura-1.5B / GalTransl-4B, and ARM64 KleidiAI acceleration. No API keys, no cloud servers, no network permission.
+        Built for raw anime, J-dramas, VTuber streams, and local videos. SubNova delivers on-device real-time speech translation, floating bilingual live captions, and Media3 Android GPU hardsub export with Silero VAD, SenseVoice-Small, Sakura-1.5B / GalTransl-4B, and ARM64 KleidiAI acceleration—zero API keys, zero cloud servers, zero network permission.
       </p>
       <div class="cta-group">
         <a class="btn btn-primary" href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
           Download Lite-Compat APK (v10.0.0)
+        </a>
+        <a class="btn btn-obtainium" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.subnova.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2F12378712778%2FSubNova-Android%22%2C%22author%22%3A%2212378712778%22%2C%22name%22%3A%22SubNova%22%7D">
+          Add to Obtainium (Auto-Updates)
         </a>
         <a class="btn btn-secondary" href="https://github.com/12378712778/SubNova-Android">
           View on GitHub
@@ -468,6 +519,9 @@
       <p class="cta-note">
         <code>SubNova-v10.0-lite-compat.apk</code> · ~1.34 GiB · ARMv8.2+ · Signed &amp; Ready · Self-contained offline models
       </p>
+      <p class="cta-note">
+        Verify integrity with <code>SHA256SUMS.txt</code> from <a href="https://github.com/12378712778/SubNova-Android/releases">GitHub Releases</a>: <code>sha256sum -c SHA256SUMS.txt</code>
+      </p>
     </section>
 
     <section id="architecture">
@@ -475,7 +529,7 @@
         <span class="section-label">On-Device Engineering</span>
         <h2>Built for Speed, Privacy, and Native ARM64 Silicon</h2>
         <p class="section-desc">
-          Two purpose-built offline pipelines—live floating overlay and GPU hardsub video exporter—engineered to minimize latency and preserve visual and audio fidelity.
+          Two purpose-built offline pipelines—real-time speech translation live captions and Android GPU hardsub video export—engineered to minimize latency and preserve visual and audio fidelity.
         </p>
       </div>
       <div class="grid">
@@ -490,7 +544,7 @@
           <span class="card-tag">Ultra-Low Latency</span>
           <h3>349-Phrase &lt;0.05ms O(1) Fast-Path</h3>
           <p>
-            <code>InstantJapaneseFastPath</code> intercepts 349 high-frequency Japanese spoken phrases via O(1) hash lookup in under 0.05ms, bypassing the LLM completely for instant live overlay responsiveness while keeping full context for longer sentences.
+            <code>InstantJapaneseFastPath</code> intercepts 349 high-frequency Japanese spoken phrases via O(1) hash lookup in under 0.05ms, bypassing the LLM completely for instant live captions responsiveness while keeping full context for longer sentences.
           </p>
         </article>
         <article class="card">
@@ -544,7 +598,7 @@
               <td>~3.9+ GiB (built locally via <code>build_all_in_one.ps1</code>)</td>
             </tr>
             <tr>
-              <td>Live Overlay &amp; GPU Hardsub</td>
+              <td>Live Captions &amp; GPU Hardsub</td>
               <td>Full support (uses Sakura-1.5B for both)</td>
               <td>Full support (Sakura-1.5B live + GalTransl-4B offline HQ)</td>
             </tr>
@@ -587,15 +641,21 @@
           </p>
         </details>
         <details>
+          <summary>Why SenseVoice instead of Whisper? (Whisper alternative)</summary>
+          <p>
+            <code>SenseVoice-Small</code> (INT8 ONNX) uses a non-autoregressive architecture that runs with substantially lower latency on mobile CPUs than Whisper while delivering stronger accuracy and robustness on CJK languages and spoken anime dialogue.
+          </p>
+        </details>
+        <details>
           <summary>Which Android devices are supported?</summary>
           <p>
             Android 10 (API 29) or newer on 64-bit ARM (<code>arm64-v8a</code>). The prebuilt <code>SubNova-v10.0-lite-compat.apk</code> targets <code>armv8.2-a+dotprod+fp16</code>, covering virtually all mainstream Snapdragon, Dimensity, and Tensor phones from recent years. For older ARMv8.0 devices, you can compile with <code>-ArmArch armv8-a -DisableKleidiAi</code>.
           </p>
         </details>
         <details>
-          <summary>Can I use GalTransl-4B for offline video hardsubbing?</summary>
+          <summary>How does SubNova work with VidSave?</summary>
           <p>
-            Yes. Clone the repository and run <code>build_all_in_one.ps1</code> (without <code>-Lite</code>) to build the Full edition bundling both Sakura-1.5B (live overlay) and GalTransl-v4-4B-2601-Q5_K_S (offline HQ video translation).
+            After saving a local video with <a href="https://github.com/12378712778/VidSave">VidSave</a>, tap Android's Share button and select SubNova to launch the offline Media3 GPU hardsub pipeline directly, burning bilingual subtitles locally without any cloud uploads.
           </p>
         </details>
       </div>
@@ -621,10 +681,11 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>SubNova v10.0.0 · 100% Offline Android Subtitle &amp; Hardsub Engine</span>
+      <span>SubNova v10.0.0 · Maintained by <a rel="me" href="https://github.com/12378712778">12378712778</a></span>
       <div class="footer-links">
         <a href="https://github.com/12378712778/SubNova-Android">GitHub</a>
         <a href="https://github.com/12378712778/SubNova-Android/releases">Releases</a>
+        <a href="https://github.com/12378712778/SubNova-Android/discussions">Discussions</a>
         <a href="https://github.com/12378712778/SubNova-Android/blob/main/SECURITY.md">Security</a>
         <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">Licenses</a>
         <a href="llms.txt">llms.txt</a>

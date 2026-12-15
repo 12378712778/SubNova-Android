@@ -5,9 +5,9 @@
 **Zero-INTERNET, Hardcore ARM64 On-Device AI Real-Time Floating Subtitles & Cinema-Grade GPU Bilingual Hardsub Engine**
 *No API Keys · No Subscriptions · No Cloud Uploads · Full Speed in Airplane Mode*
 
-[简体中文](README.md) | [English](README_EN.md)
+[简体中文](README.md) | [English](README_EN.md) | [Official Website](https://12378712778.github.io/SubNova-Android/) | [Discussions](https://github.com/12378712778/SubNova-Android/discussions)
 
-[![CI](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml/badge.svg)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/12378712778/SubNova-Android/ci.yml?style=for-the-badge&label=CI)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/12378712778/SubNova-Android?style=for-the-badge&color=2563EB)](https://github.com/12378712778/SubNova-Android/releases)
 [![Downloads](https://img.shields.io/github/downloads/12378712778/SubNova-Android/total?style=for-the-badge&logo=android&color=3DDC84)](https://github.com/12378712778/SubNova-Android/releases)
 [![Stars](https://img.shields.io/github/stars/12378712778/SubNova-Android?style=for-the-badge&logo=github&color=F59E0B)](https://github.com/12378712778/SubNova-Android/stargazers)
@@ -20,8 +20,12 @@
 <a href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
   <img src="https://img.shields.io/badge/Download_SubNova_v10.0_Lite_Compat_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Download SubNova v10.0 Lite Compat APK" />
 </a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.subnova.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2F12378712778%2FSubNova-Android%22%2C%22author%22%3A%2212378712778%22%2C%22name%22%3A%22SubNova%22%7D">
+  <img src="https://img.shields.io/badge/Obtainium-One--Click_Auto--Updates-7C3AED?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Add SubNova to Obtainium for Auto-Updates" />
+</a>
 
-<sub>Official signed direct-install APK (~1.34 GiB, bundled SenseVoice-Small + Silero VAD + Sakura-1.5B, ARMv8.2+ universal compatibility against SIGILL; see <a href="#build--release-signing">Build &amp; Release Signing</a> for SM8850/ARMv8.6+ flagship builds)</sub>
+<sub>Official signed direct-install APK (~1.34 GiB, bundled SenseVoice-Small + Silero VAD + Sakura-1.5B, ARMv8.2+ universal compatibility against SIGILL; see <a href="#build--release-signing">Build &amp; Release Signing</a> for SM8850/ARMv8.6+ flagship builds)</sub><br />
+<sub>SHA-256 Verification: Releases include <code>SHA256SUMS.txt</code> — verify downloads with <code>sha256sum -c SHA256SUMS.txt</code>.</sub>
 
 </div>
 
@@ -30,7 +34,7 @@
 > **🔗 VidSave Ecosystem Integration — One-Tap Offline Bilingual Hardsubbing**
 > SubNova registers Android `ACTION_SEND` / `ACTION_VIEW` (`video/*`) intent filters. After saving any video with **[VidSave](https://github.com/12378712778/VidSave)**, tap system **Share → SubNova** to send the video straight into SubNova's offline bilingual hardsubbing pipeline—zero network traffic, atomically written via 1 MiB streaming copy to your system gallery (`Movies/SubNova/`).
 
-SubNova is an on-device AI subtitle engine for Android 10+ (`arm64-v8a`). It generates real-time Japanese-to-Chinese bilingual floating subtitles via system audio capture, and renders bilingual hardsubs onto 1.5GB+ local videos completely offline using the AndroidX Media3 GPU pipeline. With **zero `INTERNET` permission**—automatically enforced by our [GitHub Actions Privacy Guard CI](.github/workflows/ci.yml)—every step from voice activity detection, ASR, and LLM translation to video rendering runs strictly on-device.
+SubNova is an on-device offline video translator and AI subtitle engine for Android 10+ (`arm64-v8a`), **built for raw anime, J-dramas, VTuber streams, and local videos**. It delivers real-time speech translation and floating Japanese-to-Chinese live captions via system audio capture, and renders bilingual hardsubs onto 1.5GB+ local videos completely offline using the AndroidX Media3 GPU pipeline. With **zero `INTERNET` permission**—automatically enforced by our [GitHub Actions Privacy Guard CI](.github/workflows/ci.yml)—every step from voice activity detection, ASR, and LLM translation to video rendering runs strictly on-device.
 
 ### Core Features
 
@@ -329,6 +333,13 @@ Live audio capture and local video transcription handle sensitive personal media
 
 </details>
 
+<details>
+<summary><strong>6. Why SenseVoice instead of Whisper? (Whisper alternative)</strong></summary>
+
+SubNova uses `SenseVoice-Small` INT8 ONNX for on-device ASR because its non-autoregressive architecture runs with substantially lower latency on mobile CPUs than Whisper while delivering stronger stability and accuracy on CJK languages and spoken anime dialogue.
+
+</details>
+
 ---
 
 ## License, Security & Community
@@ -338,6 +349,7 @@ Live audio capture and local video transcription handle sensitive personal media
 - **Security Policy & Advisories**: [`SECURITY.md`](SECURITY.md)
 - **Changelog**: [`CHANGELOG.md`](CHANGELOG.md)
 - **Contributing Guide**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Code of Conduct**: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ---
 

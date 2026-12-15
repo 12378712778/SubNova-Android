@@ -1,1 +1,8 @@
 blank_issues_enabled: true
+contact_links:
+  - name: Questions & Discussions (问答与使用咨询)
+    url: https://github.com/12378712778/SubNova-Android/discussions
+    about: Ask usage questions, share device benchmarks, or discuss ideas in GitHub Discussions.
+  - name: Security Vulnerability Report (安全漏洞私密报告)
+    url: https://github.com/12378712778/SubNova-Android/security/advisories/new
+    about: Privately report security or privacy vulnerabilities via GitHub Security Advisories.

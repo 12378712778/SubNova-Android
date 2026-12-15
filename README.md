@@ -5,9 +5,9 @@
 **零联网权限、硬核 ARM64 端侧 AI 实时悬浮字幕 & 电影级 GPU 双语硬字幕压制引擎**
 *无 API Key · 无订阅 · 无云端上传 · 飞行模式满血开跑*
 
-[简体中文](README.md) | [English](README_EN.md)
+[简体中文](README.md) | [English](README_EN.md) | [官网](https://12378712778.github.io/SubNova-Android/zh.html) | [Discussions 问答区](https://github.com/12378712778/SubNova-Android/discussions)
 
-[![CI](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml/badge.svg)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/12378712778/SubNova-Android/ci.yml?style=for-the-badge&label=CI)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/12378712778/SubNova-Android?style=for-the-badge&color=2563EB)](https://github.com/12378712778/SubNova-Android/releases)
 [![Downloads](https://img.shields.io/github/downloads/12378712778/SubNova-Android/total?style=for-the-badge&logo=android&color=3DDC84)](https://github.com/12378712778/SubNova-Android/releases)
 [![Stars](https://img.shields.io/github/stars/12378712778/SubNova-Android?style=for-the-badge&logo=github&color=F59E0B)](https://github.com/12378712778/SubNova-Android/stargazers)
@@ -20,8 +20,12 @@
 <a href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
   <img src="https://img.shields.io/badge/Download_SubNova_v10.0_Lite_Compat_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Download SubNova v10.0 Lite Compat APK" />
 </a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.subnova.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2F12378712778%2FSubNova-Android%22%2C%22author%22%3A%2212378712778%22%2C%22name%22%3A%22SubNova%22%7D">
+  <img src="https://img.shields.io/badge/Obtainium-%E4%B8%80%E9%94%AE%E5%AF%BC%E5%85%A5%E8%87%AA%E5%8A%A8%E8%BF%BD%E6%9B%B4-7C3AED?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Obtainium 一键导入自动追更" />
+</a>
 
-<sub>官方已签名直装（~1.34 GiB，内置 SenseVoice-Small + Silero VAD + Sakura-1.5B，ARMv8.2+ 通用兼容防 SIGILL；SM8850/ARMv8.6+ 旗舰满血版见<a href="#构建与发布签名">构建说明</a>）</sub>
+<sub>官方已签名直装（~1.34 GiB，内置 SenseVoice-Small + Silero VAD + Sakura-1.5B，ARMv8.2+ 通用兼容防 SIGILL；SM8850/ARMv8.6+ 旗舰满血版见<a href="#构建与发布签名">构建说明</a>）</sub><br />
+<sub>SHA-256 完整性校验：Release 附带 <code>SHA256SUMS.txt</code>，下载后可用 <code>sha256sum -c SHA256SUMS.txt</code> 核验。</sub>
 
 </div>
 
@@ -30,7 +34,7 @@
 > **🔗 VidSave 生态联动 — 一键离线压制双语硬字幕**
 > SubNova 已注册系统 `ACTION_SEND` / `ACTION_VIEW`（`video/*`）视频接收入口。配合 **[VidSave](https://github.com/12378712778/VidSave)** 保存视频后，点击系统「分享」→ 选择 **SubNova**，即可直接进入离线双语硬字幕压制管线，全程零联网，压制完成后通过 1MB 缓冲流原子写入系统相册（`Movies/SubNova/`）。
 
-SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：通过系统内录实时生成日中双语悬浮字幕，并支持使用 AndroidX Media3 GPU 管线将 1.5GB+ 本地视频离线压制为带双语硬字幕的成片。应用**零 `INTERNET` 权限**，从语音检测、识别、翻译到视频渲染全部在设备本地完成，并由 [GitHub Actions 隐私守卫 CI](.github/workflows/ci.yml) 自动强制校验。
+SubNova 是一款面向 Android 10+（`arm64-v8a`）的安卓离线翻译与端侧 AI 字幕应用，**专为生肉番剧、日剧、VTuber 直播与本地外语视频打造**：通过系统内录实时完成日语翻译与同声传译悬浮字幕，并支持使用 AndroidX Media3 GPU 管线将 1.5GB+ 本地视频离线完成视频翻译并压制为带双语硬字幕的成片。应用**零 `INTERNET` 权限**，从语音检测、识别、翻译到视频渲染全部在设备本地完成，并由 [GitHub Actions 隐私守卫 CI](.github/workflows/ci.yml) 自动强制校验。
 
 ### 核心特性
 
@@ -329,6 +333,13 @@ SubNova 是 100% 零网络权限的纯端侧应用，安装后无需联网下载
 
 </details>
 
+<details>
+<summary><strong>6. 为什么用 SenseVoice 而不是 Whisper？（Whisper alternative）</strong></summary>
+
+SubNova 默认采用 `SenseVoice-Small` INT8 ONNX 作为端侧语音识别引擎：其非自回归架构在手机端 CPU 上推理延迟显著低于 Whisper，同时对中日韩语及生肉番剧、日剧口语场景更稳健，在实时悬浮字幕与长视频离线压制下均能兼顾速度与准确率。
+
+</details>
+
 ---
 
 ## 开源协议、安全与社区
@@ -338,6 +349,7 @@ SubNova 是 100% 零网络权限的纯端侧应用，安装后无需联网下载
 - **安全政策与漏洞报告**：[`SECURITY.md`](SECURITY.md)
 - **更新日志**：[`CHANGELOG.md`](CHANGELOG.md)
 - **参与贡献**：[`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **社区行为准则**：[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ---
 

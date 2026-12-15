@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制引擎</title>
-  <meta name="description" content="SubNova 是一款 100% 纯离线、零 INTERNET 权限的开源 Android 双语字幕工具，支持实时悬浮字幕与 Media3 GPU 硬字幕压制，内置 ARM64 KleidiAI + i8mm 加速与 HDR10/HLG 线性光合成。">
+  <title>SubNova — 安卓离线字幕与日语翻译工具｜生肉番剧实时悬浮字幕 &amp; GPU 硬字幕压制</title>
+  <meta name="description" content="SubNova 是一款 100% 纯离线、零 INTERNET 权限的开源安卓离线字幕与视频翻译引擎，专为生肉番剧、日剧、VTuber 直播与本地视频打造，提供实时悬浮字幕、日语翻译同声传译与 Media3 GPU 硬字幕压制。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://12378712778.github.io/SubNova-Android/zh.html">
   <link rel="alternate" hreflang="en" href="https://12378712778.github.io/SubNova-Android/">
@@ -12,41 +12,93 @@
   <link rel="alternate" hreflang="x-default" href="https://12378712778.github.io/SubNova-Android/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SubNova">
-  <meta property="og:title" content="SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制引擎">
-  <meta property="og:description" content="100% 端侧离线实时悬浮双语字幕 + Media3 1.5.1 GPU 硬字幕压制。OS 级零 INTERNET 权限，ARM64 KleidiAI + i8mm 加速。">
+  <meta property="og:title" content="SubNova — 安卓离线字幕与日语翻译工具｜生肉番剧实时悬浮字幕 &amp; GPU 硬字幕压制">
+  <meta property="og:description" content="专为生肉番剧与本地视频打造的纯离线日语翻译与视频翻译引擎：实时悬浮字幕 + Media3 1.5.1 GPU 硬字幕压制，OS 级零 INTERNET 权限。">
   <meta property="og:url" content="https://12378712778.github.io/SubNova-Android/zh.html">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="SubNova — 零联网权限的 Android 纯离线双语字幕与 GPU 硬字幕压制">
-  <meta name="twitter:description" content="开源纯离线 Android 双语字幕引擎：SenseVoice + Sakura-1.5B / GalTransl-4B + llama.cpp ARM KleidiAI + Media3 GPU 硬字幕。">
+  <meta name="twitter:title" content="SubNova — 安卓离线字幕、日语翻译与 GPU 硬字幕压制">
+  <meta name="twitter:description" content="开源纯离线安卓日语翻译与视频翻译引擎：SenseVoice + Sakura-1.5B / GalTransl-4B + llama.cpp ARM KleidiAI + Media3 GPU 硬字幕压制。">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "SubNova",
-    "alternateName": "SubNova 纯离线双语字幕",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Android 10+",
-    "softwareVersion": "10.0.0",
-    "license": "https://opensource.org/licenses/MIT",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "100% 纯离线 Android 双语悬浮字幕与 Media3 1.5.1 GPU 硬字幕压制工具，系统级零 INTERNET 权限，集成 ARM64 KleidiAI + i8mm 加速、349 条 O(1) 毫秒级快路径、HDR10/HLG 线性光合成与无损音频直通。",
-    "url": "https://12378712778.github.io/SubNova-Android/zh.html",
-    "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
-    "codeRepository": "https://github.com/12378712778/SubNova-Android",
-    "featureList": [
-      "系统级零 INTERNET 权限与零宽泛存储权限（CI 自动化守卫）",
-      "基于 AudioPlaybackCapture 的实时悬浮双语字幕",
-      "内置 349 条 <0.05ms O(1) 日语高频短语极速快路径",
-      "端侧 Silero VAD + SenseVoice-Small + Sakura-1.5B / GalTransl-4B",
-      "llama.cpp + ARM KleidiAI + i8mm + 原生 posix_fadvise/readahead() 预热",
-      "Media3 1.5.1 GPU 1.5GB+ 大视频硬字幕压制、HDR10/HLG 线性光着色器与无损音频直通"
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SubNova",
+        "alternateName": "SubNova 安卓离线字幕",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Android 10+",
+        "softwareVersion": "10.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": true,
+        "author": {
+          "@type": "Person",
+          "name": "12378712778",
+          "url": "https://github.com/12378712778"
+        },
+        "sameAs": "https://github.com/12378712778/SubNova-Android",
+        "isRelatedTo": {
+          "@type": "SoftwareApplication",
+          "name": "VidSave",
+          "url": "https://12378712778.github.io/VidSave/"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "100% 纯离线安卓离线字幕、日语翻译与视频翻译工具，专为生肉番剧、日剧、VTuber 直播与本地视频打造，支持实时悬浮字幕与 Media3 1.5.1 GPU 硬字幕压制，系统级零 INTERNET 权限，集成 ARM64 KleidiAI + i8mm 加速与 349 条 O(1) 极速快路径。",
+        "url": "https://12378712778.github.io/SubNova-Android/zh.html",
+        "downloadUrl": "https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk",
+        "codeRepository": "https://github.com/12378712778/SubNova-Android",
+        "featureList": [
+          "系统级零 INTERNET 权限与零宽泛存储权限（CI 自动化守卫）",
+          "基于 AudioPlaybackCapture 的实时悬浮字幕与端侧同声传译",
+          "内置 349 条 <0.05ms O(1) 日语高频短语极速快路径",
+          "端侧 Silero VAD + SenseVoice-Small（Whisper 替代方案）+ Sakura-1.5B / GalTransl-4B",
+          "llama.cpp + ARM KleidiAI + i8mm + 原生 posix_fadvise/readahead() 预热",
+          "Media3 1.5.1 GPU 硬字幕压制（1.5GB+ 大视频）、HDR10/HLG 线性光着色器与无损音频直通"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "SubNova 真的完全不会联网或上传音视频数据吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "是的。AndroidManifest.xml 中未声明 INTERNET 与 ACCESS_NETWORK_STATE 权限（由 GitHub Actions CI 自动守卫），Android 系统内核层会彻底拦截一切网络访问。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么 Lite-Compat 安装包体积约为 1.34 GiB？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "由于应用无联网权限、安装后不会从云端下载权重，Silero VAD、SenseVoice-Small INT8 与 Sakura-1.5B GGUF 均已完整内置在 APK 中，飞行模式下开箱即用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么用 SenseVoice 而不是 Whisper？（Whisper alternative）",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SenseVoice-Small INT8 ONNX 采用非自回归架构，在手机端 CPU 上推理延迟显著低于 Whisper，同时对中日韩语及番剧口语识别更稳健。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "如何与 VidSave 联动实现一键离线硬字幕压制？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "使用 VidSave 将视频保存到本地后，点击系统分享并选择 SubNova，即可直接进入离线 Media3 GPU 硬字幕压制管线，全程本地完成并写入系统相册。"
+            }
+          }
+        ]
+      }
     ]
   }
   </script>
@@ -194,14 +246,14 @@
     .subtitle {
       font-size: clamp(1rem, 2vw, 1.14rem);
       color: var(--text-muted);
-      max-width: 740px;
+      max-width: 760px;
       margin: 0 auto 34px;
     }
     .cta-group {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 14px;
     }
     .btn {
@@ -209,10 +261,10 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 14px 26px;
+      padding: 14px 24px;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { text-decoration: none; transform: translateY(-1px); }
@@ -222,6 +274,12 @@
       box-shadow: 0 10px 30px rgba(56, 189, 248, 0.28);
     }
     .btn-primary:hover { box-shadow: 0 14px 36px rgba(56, 189, 248, 0.38); }
+    .btn-obtainium {
+      background: rgba(124, 58, 237, 0.16);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+    .btn-obtainium:hover { border-color: #a78bfa; background: rgba(124, 58, 237, 0.24); }
     .btn-secondary {
       background: var(--bg-elev);
       color: var(--text);
@@ -231,6 +289,7 @@
     .cta-note {
       font-size: 0.86rem;
       color: var(--text-muted);
+      margin-top: 6px;
     }
 
     section { padding: 44px 0; }
@@ -433,13 +492,16 @@
         <span class="pill blue">v10.0.0 · Android 10+ (ARM64)</span>
         <span class="pill">源码 MIT · 内置权重 CC-BY-NC-SA-4.0</span>
       </div>
-      <h1>Android 100% 纯离线双语字幕与 GPU 硬字幕压制引擎</h1>
+      <h1>安卓离线字幕、日语翻译与 GPU 硬字幕压制引擎</h1>
       <p class="subtitle">
-        集实时悬浮双语字幕与 Media3 GPU 硬字幕压制于一体：端侧运行 Silero VAD、SenseVoice-Small 与 Sakura-1.5B / GalTransl-4B，配合 ARM64 KleidiAI 硬件加速。无需 API Key，不连任何云端，飞行模式下完整可用。
+        专为生肉番剧、日剧、VTuber 直播与本地外语视频打造：通过系统内录实现端侧日语翻译与实时悬浮字幕同声传译，并支持 Media3 GPU 硬字幕压制。端侧运行 Silero VAD、SenseVoice-Small 与 Sakura-1.5B / GalTransl-4B，无需 API Key，不连任何云端，飞行模式下完整可用。
       </p>
       <div class="cta-group">
         <a class="btn btn-primary" href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
           直接下载 Lite-Compat 签名版 APK (v10.0.0)
+        </a>
+        <a class="btn btn-obtainium" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.subnova.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2F12378712778%2FSubNova-Android%22%2C%22author%22%3A%2212378712778%22%2C%22name%22%3A%22SubNova%22%7D">
+          Obtainium 一键导入自动追更
         </a>
         <a class="btn btn-secondary" href="https://github.com/12378712778/SubNova-Android">
           访问 GitHub 仓库
@@ -448,6 +510,9 @@
       <p class="cta-note">
         <code>SubNova-v10.0-lite-compat.apk</code> · ~1.34 GiB · ARMv8.2+ · 已签名开箱即用 · 内置完整离线模型
       </p>
+      <p class="cta-note">
+        Release 附带 <code>SHA256SUMS.txt</code>，下载后可用 <code>sha256sum -c SHA256SUMS.txt</code> 核验安装包完整性
+      </p>
     </section>
 
     <section id="architecture">
@@ -455,7 +520,7 @@
         <span class="section-label">端侧硬核技术</span>
         <h2>为极致低延迟、物理级隐私与 ARM64 旗舰算力而生</h2>
         <p class="section-desc">
-          面向实时观影与本地长视频压制打造的双离线管线，全链路在手机端完成识别、翻译与视频合成。
+          面向生肉番剧实时观影与本地长视频翻译压制打造的双离线管线，全链路在手机端完成识别、翻译与视频合成。
         </p>
       </div>
       <div class="grid">
@@ -482,7 +547,7 @@
         </article>
         <article class="card">
           <span class="card-tag amber">Media3 1.5.1 硬压管线</span>
-          <h3>1.5GB+ GPU 硬字幕、HDR 线性光与无损音频直通</h3>
+          <h3>1.5GB+ GPU 硬字幕压制、HDR 线性光与无损音频直通</h3>
           <p>
             基于 OpenGL ES 着色器在 GPU 上直接烧录双语字幕，支持 HDR10/HLG 线性光 Alpha 混合、MediaStore SAF 流式封装（稳定导出 1.5GB+ 大视频），以及零重编码的无损音频直通。
           </p>
@@ -539,7 +604,7 @@
           <span class="section-label">生态联动</span>
           <h3>与 VidSave 组成端到端纯本地视频工作流</h3>
           <p>
-            搭配 <a href="https://github.com/12378712778/VidSave">VidSave</a> 将视频保存到手机本地后，直接交给 SubNova 的离线 Media3 GPU 硬字幕管线生成带双语硬字幕的成品视频，全程不经过第三方云端转码。
+            搭配 <a href="https://github.com/12378712778/VidSave">VidSave</a> 将视频保存到手机本地后，直接交给 SubNova 的离线 Media3 GPU 硬字幕压制管线生成带双语硬字幕的成品视频，全程不经过第三方云端转码。
           </p>
         </div>
         <a class="btn btn-secondary" href="https://github.com/12378712778/VidSave">
@@ -567,15 +632,21 @@
           </p>
         </details>
         <details>
+          <summary>为什么用 SenseVoice 而不是 Whisper？（Whisper alternative）</summary>
+          <p>
+            <code>SenseVoice-Small</code> INT8 ONNX 采用非自回归架构，在手机端 CPU 上推理延迟显著低于 Whisper，同时对中日韩语以及生肉番剧、日剧口语对话的识别表现更稳健，更适合移动端实时悬浮字幕场景。
+          </p>
+        </details>
+        <details>
           <summary>支持哪些 Android 设备？</summary>
           <p>
             需 Android 10 (API 29) 及以上 64 位 ARM（<code>arm64-v8a</code>）设备。预编译的 <code>SubNova-v10.0-lite-compat.apk</code> 面向 <code>armv8.2-a+dotprod+fp16</code>，覆盖近几年绝大多数骁龙、天玑与 Tensor 机型；老款 ARMv8.0 机型可使用 <code>-ArmArch armv8-a -DisableKleidiAi</code> 自行编译。
           </p>
         </details>
         <details>
-          <summary>如何使用 GalTransl-4B 进行离线视频精翻压制？</summary>
+          <summary>如何与 VidSave 联动实现一键离线硬字幕压制？</summary>
           <p>
-            克隆仓库后按文档准备模型并运行 <code>build_all_in_one.ps1</code>（不加 <code>-Lite</code>），即可构建同时内置 Sakura-1.5B（实时悬浮）与 GalTransl-v4-4B-2601-Q5_K_S（离线精翻）的 Full 版 APK。
+            使用 <a href="https://github.com/12378712778/VidSave">VidSave</a> 将视频保存到本地后，点击系统分享并选择 SubNova，即可直接进入离线 Media3 GPU 硬字幕压制管线，全程零联网并原子写入系统相册。
           </p>
         </details>
       </div>
@@ -601,10 +672,11 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>SubNova v10.0.0 · 100% 纯离线 Android 双语字幕与 GPU 硬字幕压制引擎</span>
+      <span>SubNova v10.0.0 · 由 <a rel="me" href="https://github.com/12378712778">12378712778</a> 维护</span>
       <div class="footer-links">
         <a href="https://github.com/12378712778/SubNova-Android">GitHub</a>
         <a href="https://github.com/12378712778/SubNova-Android/releases">发布页</a>
+        <a href="https://github.com/12378712778/SubNova-Android/discussions">Discussions 问答区</a>
         <a href="https://github.com/12378712778/SubNova-Android/blob/main/SECURITY.md">安全说明</a>
         <a href="https://github.com/12378712778/SubNova-Android/blob/main/THIRD_PARTY_LICENSES.md">第三方协议</a>
         <a href="llms.txt">llms.txt</a>
