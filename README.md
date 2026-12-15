@@ -2,56 +2,69 @@
 
 # SubNova v10.0.0
 
-**100% 纯离线 Android 日译中实时悬浮字幕 & 本地视频双语硬字幕压制工具**
+**零联网权限、硬核 ARM64 端侧 AI 实时悬浮字幕 & 电影级 GPU 双语硬字幕压制引擎**
+*无 API Key · 无订阅 · 无云端上传 · 飞行模式满血开跑*
 
 [简体中文](README.md) | [English](README_EN.md)
 
-[![Release](https://img.shields.io/badge/Release-v10.0.0-blue?style=flat-square)](https://github.com/12378712778/SubNova/releases/tag/v10.0.0)
-[![Code License](https://img.shields.io/badge/Code%20License-MIT-green?style=flat-square)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-10%2B%20(API%2029%2B)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/src/main/AndroidManifest.xml)
-[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-orange?style=flat-square)](#%EF%B8%8F-硬件兼容性与-sigill-崩溃说明必读)
-[![INTERNET Permission](https://img.shields.io/badge/INTERNET%20Permission-ZERO-brightgreen?style=flat-square)](#权限透明说明)
-[![Engine](https://img.shields.io/badge/Engine-Media3%20%2B%20llama.cpp-purple?style=flat-square)](#双管线架构总览)
+[![CI](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml/badge.svg)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/12378712778/SubNova-Android?style=for-the-badge&color=2563EB)](https://github.com/12378712778/SubNova-Android/releases)
+[![Downloads](https://img.shields.io/github/downloads/12378712778/SubNova-Android/total?style=for-the-badge&logo=android&color=3DDC84)](https://github.com/12378712778/SubNova-Android/releases)
+[![Stars](https://img.shields.io/github/stars/12378712778/SubNova-Android?style=for-the-badge&logo=github&color=F59E0B)](https://github.com/12378712778/SubNova-Android/stargazers)
+[![INTERNET Permission](https://img.shields.io/badge/INTERNET_Permission-ZERO-00C853?style=for-the-badge&logo=shield&logoColor=white)](#权限透明说明)
+[![Code License](https://img.shields.io/badge/Code-MIT-10B981?style=for-the-badge)](LICENSE)
+[![Models License](https://img.shields.io/badge/Models-CC--BY--NC--SA--4.0-EF4444?style=for-the-badge)](THIRD_PARTY_LICENSES.md)
+
+<br />
+
+<a href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
+  <img src="https://img.shields.io/badge/Download_SubNova_v10.0_Lite_Compat_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Download SubNova v10.0 Lite Compat APK" />
+</a>
+
+<sub>官方已签名直装（~1.34 GiB，内置 SenseVoice-Small + Silero VAD + Sakura-1.5B，ARMv8.2+ 通用兼容防 SIGILL；SM8850/ARMv8.6+ 旗舰满血版见<a href="#构建与发布签名">构建说明</a>）</sub>
 
 </div>
 
-> **🔗 生态联动 — 配合 [VidSave](https://github.com/12378712778/VidSave) 一键离线压制双语字幕**
-> SubNova 已注册系统 `ACTION_SEND` / `ACTION_VIEW`（`video/*`）视频接收入口。使用 **[VidSave](https://github.com/12378712778/VidSave)** 保存网络或本地视频后，只需点击系统「分享」并选择 **SubNova**，即可一键将视频送入 SubNova 离线双语硬字幕压制管线，全程零联网、自动写入系统相册。
+<br />
 
-SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：通过系统内录实时生成日中双语悬浮字幕，并支持使用 AndroidX Media3 GPU 管线将本地视频离线压制为带双语硬字幕的成片。应用**零 `INTERNET` 权限**，从语音检测、识别、翻译到视频渲染全部在设备本地完成。
+> **🔗 VidSave 生态联动 — 一键离线压制双语硬字幕**
+> SubNova 已注册系统 `ACTION_SEND` / `ACTION_VIEW`（`video/*`）视频接收入口。配合 **[VidSave](https://github.com/12378712778/VidSave)** 保存视频后，点击系统「分享」→ 选择 **SubNova**，即可直接进入离线双语硬字幕压制管线，全程零联网，压制完成后通过 1MB 缓冲流原子写入系统相册（`Movies/SubNova/`）。
+
+SubNova 是一款面向 Android 10+（`arm64-v8a`）的端侧 AI 字幕应用：通过系统内录实时生成日中双语悬浮字幕，并支持使用 AndroidX Media3 GPU 管线将 1.5GB+ 本地视频离线压制为带双语硬字幕的成片。应用**零 `INTERNET` 权限**，从语音检测、识别、翻译到视频渲染全部在设备本地完成，并由 [GitHub Actions 隐私守卫 CI](.github/workflows/ci.yml) 自动强制校验。
 
 ### 核心特性
 
-- **零网络权限（OS 级纯离线）**：`AndroidManifest.xml` 未声明 `INTERNET` 及任何网络权限，所有音视频与文本数据绝不离开设备。
-- **实时悬浮双语字幕**：基于 `MediaProjection` 系统内录 + `Silero VAD` 端点检测 + `SenseVoice-Small` 语音识别 + `Sakura-1.5B` 端侧翻译，通过悬浮窗叠层显示，并支持快捷设置磁贴（Quick Settings Tile）一键启停。
-- **大体积视频 GPU 硬字幕导出**：基于 AndroidX Media3 `1.5.1`（Transformer / Effect / Muxer）硬件加速压制，支持 1.5GB+ 大视频稳定导出（本地 `cacheDir` 落盘 + `MediaStore` 流式拷贝、HEVC/H.264 自动选择、HDR 线性光修正与 60s 卡死看门狗），并可按需启用高质量 4B 翻译模型（`GalTransl-v4-4B-2601`）。
-- **ARM64 端侧推理极致优化**：集成 `llama.cpp` + ARM `KleidiAI` NEON/i8mm CPU 后端（纯 CPU，无 Vulkan 依赖），配合 T=0 并行 ASR 与 4B 预热、C++ 后台 `readahead()`、高内存设备 `SenseVoice` 常驻、`GGML_CPU_REPACK` 与 LTO 优化端侧吞吐。
+- **OS 级零联网权限（CI 强制守卫）**：`AndroidManifest.xml` 未声明 `INTERNET`、`ACCESS_NETWORK_STATE` 及任何宽泛存储权限，所有音视频与文本数据绝不离开设备。
+- **实时悬浮双语字幕**：基于 `MediaProjection` 系统内录 + `Silero VAD` 端点检测 + `SenseVoice-Small` 本地 ASR + `<0.05ms` 349 词条 `O(1)` 极速快路径 / `Sakura-1.5B` 端侧推理，通过全局悬浮窗实时叠层显示，并支持快捷设置磁贴一键启停。
+- **1.5GB+ 大视频 GPU 硬字幕导出**：基于 AndroidX Media3 `1.5.1`（Transformer / Effect / Muxer）硬件加速压制，采用本地 `cacheDir` 落盘 + 1MB 原子流式写入 `MediaStore`、HEVC/H.264 自动选择、音频无损直通、OpenGL HDR 线性光防泛白着色器与 60s 卡死看门狗，Full 版可按需启用 `GalTransl-v4-4B-2601` 精翻。
+- **ARM64 端侧推理极致优化**：集成 `llama.cpp` + ARM `KleidiAI` NEON/i8mm CPU 后端（纯 CPU，无 Vulkan 依赖），配合 T=0 并行 ASR 与 4B 预热、C++ 后台 `posix_fadvise` / `readahead()`、高内存设备 `SenseVoice` 常驻、`GGML_CPU_REPACK` 与 LTO 优化端侧吞吐。
 
 ---
 
-## SubNova vs 传统云端字幕 / 翻译工具
+## SubNova vs 云端 AI 字幕 App vs 桌面 PC 字幕压制
 
-| 对比维度 | SubNova v10.0.0（纯端侧离线） | 传统云端字幕 / 翻译工具 |
-| :--- | :--- | :--- |
-| **隐私与离线能力** | OS 级零 `INTERNET` 权限，音视频与文本 100% 留存本地 | 需上传音频或整段视频至云端服务器处理 |
-| **使用成本** | 开源免费，无 API Token 计费、无订阅与时长额度限制 | 按分钟/字符计费或需付费会员，长视频成本高 |
-| **实时延迟** | 本地端点检测与端侧推理，无网络往返抖动 | 受网络带宽、代理链路与云端排队波动影响 |
-| **大体积视频硬字幕** | Media3 GPU 本地硬编直出，支持 1.5GB+ 长视频稳定压制 | 受上传带宽与云端单文件体积/时长上限限制 |
-| **网络依赖** | 飞行模式、高铁/航班、弱网与无代理环境均可正常使用 | 强依赖稳定外网或代理，断网即不可用 |
+| 对比维度 | SubNova（纯端侧离线） | 云端 AI 字幕 App | 桌面 PC 字幕压制 |
+| :--- | :--- | :--- | :--- |
+| **网络与隐私** | OS 级零 `INTERNET` 权限，音视频与文本 100% 留存手机本地 | 需上传音频流或整段视频至云端服务器 | 本地离线，但需反复在手机与电脑之间拷贝大视频 |
+| **成本与 API Key** | 开源免费，零 API Key、零订阅、无时长额度限制 | 按分钟/Token 计费或会员订阅，长视频成本高 | 免费工具学习成本高，商用软件多需付费 |
+| **实时延迟** | 本地 VAD + `<0.05ms` `O(1)` 极速快路径 + 端侧推理，无网络抖动 | 受网络延迟、代理链路与云端排队波动影响 | 无法直接在手机播放器画面上实时悬浮叠字 |
+| **1.5GB+ 硬字幕压制** | Media3 1.5.1 GPU 硬编 + HDR 线性光着色器 + 音频无损直通 | 受上传带宽与云端单文件体积/时长上限限制 | 算力强，但导出后仍需传回手机相册 |
+| **飞行模式可用性** | 飞行模式、航班/高铁、弱网与无代理环境满血开跑 | 断网即完全不可用 | 仅限桌面环境，移动端不可随时使用 |
+| **开源透明度** | 源码 MIT 全开源，零网络权限由 CI 自动守卫审计 | 闭源黑盒，云端数据留存策略不可审计 | 生态分散，跨端自动化串联繁琐 |
 
 ---
 
 ## Full 版 vs Lite 版对比
 
-v10.0.0 提供 **Full 全量版** 与 **Lite 轻量版** 两种打包形态，方便按设备内存与分发渠道按需选择：
+v10.0.0 提供 **Full 全量版** 与 **Lite 轻量版** 两种单代码库打包形态，方便按设备内存与分发渠道按需选择：
 
 | 对比维度 | Full 版 (`SubNova-v10.0.apk`) | Lite 版 (`SubNova-v10.0-lite.apk` / `lite-compat`) |
 | :--- | :--- | :--- |
-| **预计 APK 体积** | ~3.8–3.9 GiB（接近 ZIP32 4 GiB 上限） | **~1.2–1.3 GiB** |
+| **预计 APK 体积** | ~3.8–3.9 GiB（接近 ZIP32 4 GiB 上限） | **~1.34 GiB** |
 | **内置翻译模型** | `Sakura-1.5B`（实时） + `GalTransl-4B`（高质量离线压制） | 仅内置 `Sakura-1.5B`（同时负责实时与离线压制） |
 | **推荐运行内存** | 推荐 **12GB+ RAM** 旗舰机型 | 适合 **6–8GB RAM** 及主流中端机型 |
-| **分发便捷性** | 超出 GitHub Releases 单文件 2 GiB 上限，需自行构建或分卷分发 | **< 2 GiB**，可直接通过 GitHub Releases 单文件分发 |
-| **构建命令** | `.\build_all_in_one.ps1` / `gradle assembleRelease` | `.\build_all_in_one.ps1 -Lite` / `-PsubnovaLite=true` |
+| **分发便捷性** | 超出 GitHub Releases 单文件 2 GiB 上限，需自行构建 | **< 2 GiB**，可直接通过 GitHub Releases 单文件下载直装 |
+| **构建命令** | `.\build_all_in_one.ps1` / `gradle assembleRelease` | `.\build_all_in_one.ps1 -Lite -Compat` / `-PsubnovaLite=true` |
 
 ---
 
@@ -59,20 +72,21 @@ v10.0.0 提供 **Full 全量版** 与 **Lite 轻量版** 两种打包形态，�
 
 ```mermaid
 flowchart LR
-    subgraph RT["实时悬浮字幕管线 (Real-Time Floating Subtitle Pipeline)"]
+    subgraph RT["实时悬浮字幕管线 (Real-Time Floating Subtitle)"]
         direction LR
         MP["MediaProjection (系统内录)"] --> VAD["Silero VAD (端点检测)"]
         VAD --> SV1["SenseVoice-Small (本地 ASR)"]
-        SV1 --> SK1["Sakura-1.5B (实时翻译)"]
-        SK1 --> OV["Overlay (全局双语悬浮窗)"]
+        SV1 --> FP["<0.05ms O(1) Fast-Path (349 phrases)"]
+        SV1 --> LL1["llama.cpp + KleidiAI + i8mm (Sakura-1.5B)"]
+        FP --> OV["Overlay (全局双语悬浮窗)"]
+        LL1 --> OV
     end
 
-    subgraph OFF["离线视频硬字幕管线 (Offline Video Hardsub Pipeline)"]
+    subgraph OFF["离线视频硬字幕管线 (Offline Hardsub Export)"]
         direction LR
-        VS["VidSave / 本地视频"] --> AE["Audio Extract (音轨提取)"]
-        AE --> PAR["T=0 并行: SenseVoice + 1.5B/4B"]
-        PAR --> M3["Media3 GPU Transformer (硬字幕压制)"]
-        M3 --> MS["MediaStore Gallery (写入系统相册)"]
+        VS["VidSave (ACTION_SEND) / Local Video (1.5GB+)"] --> PAR["SenseVoice + Sakura-1.5B / GalTransl-4B"]
+        PAR --> M3["Media3 1.5.1 OpenGL HDR Linear-Light Shader + Lossless Audio Passthrough"]
+        M3 --> MS["1MB Atomic MediaStore Gallery"]
     end
 ```
 
@@ -97,13 +111,14 @@ GGML_CPU_KLEIDIAI=ON
 
 - 在**不支持 `i8mm` 或 `bf16` 指令集的老款 ARM64 设备**上，运行默认编译的二进制文件会在加载/推理时直接触发 **`SIGILL`（非法指令）崩溃**。
 - 为规避 128-bit SVE 性能回退，默认构建已显式排除 `+sve`/`+sve2` 并关闭 Vulkan（`GGML_VULKAN=OFF`）。
+- 若你使用的是非 ARMv8.6+ 旗舰机型，请直接下载 Releases 提供的 **`SubNova-v10.0-lite-compat.apk`**（基于 `armv8.2-a+dotprod+fp16`），或使用下方 Gradle 参数自行编译。
 
 ### 适配其他 ARM64 设备（无需修改源码）
 
 `app/build.gradle.kts` 与 `CMakeLists.txt` 已支持通过 Gradle 属性直接覆盖架构与 KleidiAI 开关：
 
 - **默认旗舰配置（SM8850 / ARMv8.6+）**：无需附加参数。
-- **近几年 ARMv8.2+ 设备（支持 `dotprod` + `fp16`）**：
+- **近几年 ARMv8.2+ 设备（支持 `dotprod` + `fp16`，对应 `-Compat`）**：
   ```bash
   gradle assembleRelease -PsubnovaArmArch=armv8.2-a+dotprod+fp16 --no-daemon --max-workers=2
   ```
@@ -197,22 +212,26 @@ export SUBNOVA_KEY_PASSWORD="your_key_password"
 `build_all_in_one.ps1` 会**自动下载** `llama.cpp`、`KleidiAI`、`silero_vad.onnx` 以及（Full 模式下）`Galtransl-v4-4B-2601-Q5_K_S.gguf`（自动切分为 500 MB 分片并在校验后清理 `temp_4b/`）；而 **`sense-voice/`（`model.int8.onnx` + `tokens.txt`）与 `translator/*.gguf` 需预先放入对应目录或通过 `-CacheDir` 提供**。
 
 ```powershell
-# Full 全量版构建（直连官方源，产物输出至 dist\SubNova-v10.0.apk）
+# Full 全量版构建（SM8850 / ARMv8.6+，产物输出至 dist\SubNova-v10.0.apk）
 .\build_all_in_one.ps1
 
-# Lite 轻量版构建（仅打包 Sakura-1.5B，~1.2–1.3 GiB，产物输出至 dist\SubNova-v10.0-lite.apk）
+# Lite 轻量版构建（仅打包 Sakura-1.5B，~1.34 GiB，产物输出至 dist\SubNova-v10.0-lite.apk）
 .\build_all_in_one.ps1 -Lite
 
-# Lite 通用兼容版构建（armv8-a + 关闭 KleidiAI，适配所有老款 ARM64 设备，产物输出至 dist\SubNova-v10.0-lite-compat.apk）
+# Lite ARMv8.2+ 通用兼容版构建（armv8.2-a+dotprod+fp16，产物输出至 dist\SubNova-v10.0-lite-compat.apk）
 .\build_all_in_one.ps1 -Lite -Compat
+
+# 老款 Android 10 ARMv8-a 极简兼容版（关闭 KleidiAI）
+.\build_all_in_one.ps1 -Lite -ArmArch "armv8-a" -DisableKleidiAi
 
 # 常用参数示例：使用国内镜像、指定 GitHub 代理前缀、复用本地缓存目录、并复制到桌面
 .\build_all_in_one.ps1 -UseCnMirrors -GitHubMirrorPrefix "https://your-github-mirror" -CacheDir "D:\SubNovaCache" -CopyToDesktop
 ```
 
 常用参数说明：
-- `-Lite`：启用轻量版构建（传入 `-PsubnovaLite=true`），跳过 `Galtransl-v4-4B-2601-Q5_K_S.gguf` 打包，产物约 1.2–1.3 GiB。
-- `-Compat`：启用老款 ARM64 通用兼容编译（`armv8-a` 且关闭 KleidiAI），避免不支持 `i8mm`/`bf16` 的设备触发 `SIGILL`。
+- `-Lite`：启用轻量版构建（传入 `-PsubnovaLite=true`），跳过 `Galtransl-v4-4B-2601-Q5_K_S.gguf` 打包，产物约 1.34 GiB。
+- `-Compat`：启用 ARMv8.2+ 通用兼容编译（`-PsubnovaArmArch=armv8.2-a+dotprod+fp16`），避免非 ARMv8.6 旗舰设备触发 `SIGILL`。
+- `-ArmArch <Arch>` / `-DisableKleidiAi`：自定义目标指令集或关闭 KleidiAI（如老款 ARMv8-a 设备）。
 - `-UseCnMirrors`：启用 Hugging Face 国内镜像（`hf-mirror.com`）与 Gradle 阿里云镜像（`-PuseCnMirrors=true`）。
 - `-GitHubMirrorPrefix <Url>`：可选 GitHub 下载代理前缀（未传时直连官方 `https://github.com/...`）。
 - `-CacheDir <Path>`：指定本地资产/模型复用缓存目录，避免重复下载。
@@ -223,14 +242,17 @@ export SUBNOVA_KEY_PASSWORD="your_key_password"
 在备齐 `app/src/main/cpp/llama.cpp` 与 `app/src/main/assets/models/` 后，预装 Gradle 8.9+ 即可直接运行（或先执行 `gradle wrapper --gradle-version 8.9` 生成 `./gradlew`）：
 
 ```bash
-# 运行单元测试
-gradle testDebugUnitTest --no-daemon
+# 轻量验证：编译 Kotlin 并运行单元测试（无需 llama.cpp 与模型文件）
+gradle :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
 
 # 构建 Full Release APK（默认 SM8850 / ARMv8.6+）
 gradle assembleRelease --no-daemon --max-workers=2
 
-# 构建 Lite Release APK（排除 4B 模型，~1.2–1.3 GiB）
+# 构建 Lite Release APK（排除 4B 模型，~1.34 GiB）
 gradle assembleRelease -PsubnovaLite=true --no-daemon --max-workers=2
+
+# 构建 Lite + ARMv8.2+ 兼容版 APK
+gradle assembleRelease -PsubnovaLite=true -PsubnovaArmArch=armv8.2-a+dotprod+fp16 --no-daemon --max-workers=2
 
 # 构建 Lite + 通用 ARMv8-a 兼容版 APK（适配所有 Android 10+ ARM64 设备）
 gradle assembleRelease -PsubnovaLite=true -PsubnovaArmArch=armv8-a -PsubnovaKleidiAi=false --no-daemon --max-workers=2
@@ -245,7 +267,7 @@ gradle assembleRelease -PuseCnMirrors=true --no-daemon --max-workers=2
 
 ## 权限透明说明
 
-以下为 `app/src/main/AndroidManifest.xml` 中声明的**全部权限**，无任何隐藏权限：
+以下为 `app/src/main/AndroidManifest.xml` 中声明的**全部权限**，无任何隐藏权限（由 [CI 隐私守卫](.github/workflows/ci.yml) 每次提交自动校验）：
 
 | 权限 | 必要性与具体用途 |
 | :--- | :--- |
@@ -260,12 +282,71 @@ gradle assembleRelease -PuseCnMirrors=true --no-daemon --max-workers=2
 
 **隐私与存储边界声明**：
 - **零网络权限**：未声明 `INTERNET`、`ACCESS_NETWORK_STATE` 等任何网络权限。
-- **零宽泛存储权限**：未声明 `READ_EXTERNAL_STORAGE`、`WRITE_EXTERNAL_STORAGE` 或 `MANAGE_EXTERNAL_STORAGE`；本地视频选择与成片保存均严格使用 Android **Scoped Storage / MediaStore / SAF**。
+- **零宽泛存储权限**：未声明 `READ_EXTERNAL_STORAGE`、`WRITE_EXTERNAL_STORAGE`、`MANAGE_EXTERNAL_STORAGE`、`READ_MEDIA_VIDEO` 或 `READ_MEDIA_AUDIO`；本地视频选择与成片保存均严格使用 Android **Scoped Storage / MediaStore / SAF**。
 - **禁用云端备份**：已设置 `android:allowBackup="false"`，且解压后的模型存放于 `noBackupFilesDir/models`。
 
 ---
 
-## 开源协议与第三方声明
+## 常见问题（FAQ）
 
-- 本项目源代码基于 **MIT License** 开源，详见 [`LICENSE`](LICENSE)。
-- 第三方开源库及外部 AI 模型权重协议归属（含 SakuraLLM / GalTransl 的 `CC-BY-NC-SA-4.0` 非商业条款）详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。
+<details>
+<summary><strong>1. 为什么 Lite 版 APK 体积约 1.34 GiB？</strong></summary>
+
+SubNova 是 100% 零网络权限的纯端侧应用，安装后无需联网下载任何额外模型，APK 内已直接打包全套离线 AI 权重（`SenseVoice-Small` int8 语音识别模型 ~239 MB + `Silero VAD` ~2 MB + `Sakura-1.5B` `Q4_K_M` 翻译模型 ~1.0 GiB + 原生推理库）。同时体积严格控制在 2 GiB 以内，支持 GitHub Releases 单文件直装。
+
+</details>
+
+<details>
+<summary><strong>2. 为什么坚持零 <code>INTERNET</code> 权限？</strong></summary>
+
+实时内录与本地视频转写涉及设备屏幕播放的音频和个人视频文件。从操作系统层完全移除 `INTERNET` 与 `ACCESS_NETWORK_STATE` 权限（并由 GitHub Actions CI 自动守卫），意味着即便代码层面出现任何意外，Android 系统内核也会在底层彻底阻断任何外联流量，提供可审计的隐私保障。
+
+</details>
+
+<details>
+<summary><strong>3. 骁龙 / 天玑机型兼容性与 <code>SIGILL</code> 崩溃如何解决？</strong></summary>
+
+- **绝大多数近几年骁龙 / 天玑机型（ARMv8.2+）**：请直接安装 Releases 提供的 **`SubNova-v10.0-lite-compat.apk`**（基于 `armv8.2-a+dotprod+fp16`），避免触发 `SIGILL`。
+- **骁龙 8 Elite (SM8850) / ARMv8.6+ 旗舰机型**：可按上方构建说明自行编译默认满血版（开启 `i8mm+bf16+KleidiAI`）或 Full 4B 版。
+- **更早期 Android 10 老款 ARM64 机型**：使用 `-PsubnovaArmArch=armv8-a -PsubnovaKleidiAi=false` 编译即可兼容。
+
+</details>
+
+<details>
+<summary><strong>4. 如何配合 VidSave 实现一键离线压制双语字幕？</strong></summary>
+
+1. 安装 [VidSave](https://github.com/12378712778/VidSave) 与 SubNova。
+2. 在 VidSave 中保存好目标视频后，点击系统「分享」并选择 **SubNova**（或直接在文件管理器选择用 SubNova 打开 `video/*`）。
+3. SubNova 会自动接收视频并进入离线硬字幕页，点击开始即可纯本地转写、翻译、GPU 压制并原子写入系统相册 `Movies/SubNova/`。
+
+</details>
+
+<details>
+<summary><strong>5. MIT 与 <code>CC-BY-NC-SA-4.0</code> 的开源协议边界是什么？</strong></summary>
+
+- **本仓库全部原创源代码**采用宽松的 **MIT License**（详见 [`LICENSE`](LICENSE)），仓库本身**不包含任何 AI 模型权重**。
+- **任何内置或分发 `Sakura-1.5B-Qwen2.5-v1.0-GGUF` / `GalTransl-v4-4B-2601` 权重的预编译 APK** 受上游模型的 **`CC-BY-NC-SA-4.0`** 协议约束，**仅限非商业用途**，二次分发须遵守署名与相同方式共享条款（详见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)）。
+
+</details>
+
+---
+
+## 开源协议、安全与社区
+
+- **源代码协议**：[`LICENSE`](LICENSE)（MIT License）
+- **第三方与模型协议**：[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)
+- **安全政策与漏洞报告**：[`SECURITY.md`](SECURITY.md)
+- **更新日志**：[`CHANGELOG.md`](CHANGELOG.md)
+- **参与贡献**：[`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+---
+
+## Star History
+
+<a href="https://star-history.com/#12378712778/SubNova-Android&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date" />
+ </picture>
+</a>

@@ -2,56 +2,69 @@
 
 # SubNova v10.0.0
 
-**100% Offline Android Real-Time Floating Subtitle & Local Video Bilingual Hardsub Tool (JA → ZH)**
+**Zero-INTERNET, Hardcore ARM64 On-Device AI Real-Time Floating Subtitles & Cinema-Grade GPU Bilingual Hardsub Engine**
+*No API Keys · No Subscriptions · No Cloud Uploads · Full Speed in Airplane Mode*
 
 [简体中文](README.md) | [English](README_EN.md)
 
-[![Release](https://img.shields.io/badge/Release-v10.0.0-blue?style=flat-square)](https://github.com/12378712778/SubNova/releases/tag/v10.0.0)
-[![Code License](https://img.shields.io/badge/Code%20License-MIT-green?style=flat-square)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-10%2B%20(API%2029%2B)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/src/main/AndroidManifest.xml)
-[![ABI](https://img.shields.io/badge/ABI-arm64--v8a-orange?style=flat-square)](#%EF%B8%8F-hardware-compatibility--sigill-crash-notice-read-first)
-[![INTERNET Permission](https://img.shields.io/badge/INTERNET%20Permission-ZERO-brightgreen?style=flat-square)](#permissions-transparency)
-[![Engine](https://img.shields.io/badge/Engine-Media3%20%2B%20llama.cpp-purple?style=flat-square)](#dual-pipeline-architecture)
+[![CI](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml/badge.svg)](https://github.com/12378712778/SubNova-Android/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/12378712778/SubNova-Android?style=for-the-badge&color=2563EB)](https://github.com/12378712778/SubNova-Android/releases)
+[![Downloads](https://img.shields.io/github/downloads/12378712778/SubNova-Android/total?style=for-the-badge&logo=android&color=3DDC84)](https://github.com/12378712778/SubNova-Android/releases)
+[![Stars](https://img.shields.io/github/stars/12378712778/SubNova-Android?style=for-the-badge&logo=github&color=F59E0B)](https://github.com/12378712778/SubNova-Android/stargazers)
+[![INTERNET Permission](https://img.shields.io/badge/INTERNET_Permission-ZERO-00C853?style=for-the-badge&logo=shield&logoColor=white)](#permissions-transparency)
+[![Code License](https://img.shields.io/badge/Code-MIT-10B981?style=for-the-badge)](LICENSE)
+[![Models License](https://img.shields.io/badge/Models-CC--BY--NC--SA--4.0-EF4444?style=for-the-badge)](THIRD_PARTY_LICENSES.md)
+
+<br />
+
+<a href="https://github.com/12378712778/SubNova-Android/releases/download/v10.0.0/SubNova-v10.0-lite-compat.apk">
+  <img src="https://img.shields.io/badge/Download_SubNova_v10.0_Lite_Compat_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" height="44" alt="Download SubNova v10.0 Lite Compat APK" />
+</a>
+
+<sub>Official signed direct-install APK (~1.34 GiB, bundled SenseVoice-Small + Silero VAD + Sakura-1.5B, ARMv8.2+ universal compatibility against SIGILL; see <a href="#build--release-signing">Build &amp; Release Signing</a> for SM8850/ARMv8.6+ flagship builds)</sub>
 
 </div>
 
-> **🔗 Ecosystem Integration — One-Tap Offline Hardsubbing with [VidSave](https://github.com/12378712778/VidSave)**
-> SubNova registers Android `ACTION_SEND` / `ACTION_VIEW` (`video/*`) intent filters. After saving any video with **[VidSave](https://github.com/12378712778/VidSave)**, tap system **Share → SubNova** to send the video straight into SubNova's offline bilingual hardsubbing pipeline—zero network traffic, automatically exported to your device gallery.
+<br />
 
-SubNova is an on-device AI subtitle application for Android 10+ (`arm64-v8a`). It generates real-time Japanese-to-Chinese bilingual floating subtitles via system audio capture, and renders bilingual hardsubs onto local videos completely offline using the AndroidX Media3 GPU pipeline. With **zero `INTERNET` permission**, every step—from voice activity detection, ASR, and LLM translation to video rendering—runs strictly on-device.
+> **🔗 VidSave Ecosystem Integration — One-Tap Offline Bilingual Hardsubbing**
+> SubNova registers Android `ACTION_SEND` / `ACTION_VIEW` (`video/*`) intent filters. After saving any video with **[VidSave](https://github.com/12378712778/VidSave)**, tap system **Share → SubNova** to send the video straight into SubNova's offline bilingual hardsubbing pipeline—zero network traffic, atomically written via 1 MiB streaming copy to your system gallery (`Movies/SubNova/`).
+
+SubNova is an on-device AI subtitle engine for Android 10+ (`arm64-v8a`). It generates real-time Japanese-to-Chinese bilingual floating subtitles via system audio capture, and renders bilingual hardsubs onto 1.5GB+ local videos completely offline using the AndroidX Media3 GPU pipeline. With **zero `INTERNET` permission**—automatically enforced by our [GitHub Actions Privacy Guard CI](.github/workflows/ci.yml)—every step from voice activity detection, ASR, and LLM translation to video rendering runs strictly on-device.
 
 ### Core Features
 
-- **Zero Network Permissions (OS-Level Pure Offline)**: `AndroidManifest.xml` declares neither `INTERNET` nor any other network permission. No audio, video, or text ever leaves your device.
-- **Real-Time Floating Bilingual Subtitles**: Powered by `MediaProjection` internal audio capture + `Silero VAD` endpointing + `SenseVoice-Small` ASR + `Sakura-1.5B` on-device translation, rendered as a system overlay with one-tap Quick Settings Tile control.
-- **Large-Video GPU Bilingual Hardsub Export**: Built on AndroidX Media3 `1.5.1` (Transformer / Effect / Muxer) for hardware-accelerated rendering, engineered for 1.5GB+ long videos (local `cacheDir` staging + `MediaStore` streaming copy, automatic HEVC/H.264 selection, HDR linear-light fix, and a 60s stall watchdog), with optional high-quality 4B translation (`GalTransl-v4-4B-2601`).
-- **ARM64 On-Device Inference Optimization**: Integrates `llama.cpp` + ARM `KleidiAI` NEON/i8mm CPU backend (pure CPU, no Vulkan dependency), paired with T=0 parallel ASR + 4B warmup, C++ background `readahead()`, high-RAM `SenseVoice` residency, `GGML_CPU_REPACK`, and LTO.
+- **OS-Level Zero Network Permissions (CI-Enforced)**: `AndroidManifest.xml` declares neither `INTERNET`, `ACCESS_NETWORK_STATE`, nor any broad storage permissions. No audio, video, or text ever leaves your device.
+- **Real-Time Floating Bilingual Subtitles**: Powered by `MediaProjection` internal audio capture + `Silero VAD` endpointing + `SenseVoice-Small` on-device ASR + a `<0.05ms` 349-phrase `O(1)` fast-path / `Sakura-1.5B` LLM translator, rendered as a system overlay with one-tap Quick Settings Tile control.
+- **1.5GB+ Large-Video GPU Hardsub Export**: Built on AndroidX Media3 `1.5.1` (Transformer / Effect / Muxer) with local `cacheDir` staging + 1 MiB atomic `MediaStore` streaming copy, automatic HEVC/H.264 encoder selection, lossless audio passthrough, OpenGL HDR linear-light shader correction, and a 60s stall watchdog, plus optional `GalTransl-v4-4B-2601` in Full builds.
+- **ARM64 On-Device Inference Optimization**: Integrates `llama.cpp` + ARM `KleidiAI` NEON/i8mm CPU backend (pure CPU, no Vulkan dependency), paired with T=0 parallel ASR + 4B warmup, C++ background `posix_fadvise` / `readahead()`, high-RAM `SenseVoice` residency, `GGML_CPU_REPACK`, and LTO.
 
 ---
 
-## SubNova vs Traditional Cloud Subtitle / Translation Tools
+## SubNova vs Cloud AI Subtitle Apps vs Desktop PC Hardsubbing
 
-| Dimension | SubNova v10.0.0 (100% On-Device) | Traditional Cloud Subtitle / Translation Tools |
-| :--- | :--- | :--- |
-| **Privacy & Offline Capability** | OS-level zero `INTERNET` permission; audio, video & text stay 100% local | Requires uploading audio streams or full video files to remote servers |
-| **Cost** | Free & open-source; zero API token fees, subscriptions, or duration quotas | Per-minute / per-character billing or paid subscriptions; expensive for long videos |
-| **Real-Time Latency** | Local VAD + on-device inference with zero network round-trip jitter | Sensitive to network latency, proxy hops, and cloud queue congestion |
-| **Large Video Hardsubbing** | Local Media3 GPU hardware encoding, supporting 1.5GB+ long videos | Bottlenecked by upload bandwidth and cloud file-size / duration limits |
-| **Network Dependency** | Works in airplane mode, on flights/trains, and in zero-connectivity environments | Requires a stable internet connection or proxy; unusable offline |
+| Dimension | SubNova (100% On-Device Offline) | Cloud AI Subtitle Apps | Desktop PC Hardsubbing |
+| :--- | :--- | :--- | :--- |
+| **Network & Privacy** | OS-level zero `INTERNET` permission; audio, video & text stay 100% on-phone | Requires uploading audio streams or full video files to remote servers | Offline locally, but requires transferring large videos back and forth |
+| **Cost & API Keys** | Free & open-source; zero API keys, subscriptions, or duration quotas | Per-minute / token billing or paid tiers; expensive for long videos | Steep setup for free tools; commercial suites often paid |
+| **Real-Time Latency** | Local VAD + `<0.05ms` `O(1)` fast-path + on-device LLM; zero network jitter | Sensitive to network latency, proxies, and cloud queue congestion | Cannot overlay real-time subtitles directly on mobile players |
+| **1.5GB+ Hardsubbing** | Media3 1.5.1 GPU hardware encode + HDR linear-light shader + lossless audio passthrough | Bottlenecked by upload bandwidth and cloud file-size / duration limits | Fast hardware, but requires moving final renders back to phone gallery |
+| **Airplane Mode** | Runs at full speed in airplane mode, flights/trains, and offline environments | Unusable without an active internet connection | Desktop-only; unavailable on the go |
+| **Open-Source Transparency** | MIT-licensed source code with CI-enforced zero-network guard | Closed-source black box with opaque cloud retention policies | Fragmented scripts and manual cross-device workflows |
 
 ---
 
 ## Full vs Lite Edition Comparison
 
-v10.0.0 ships in two build editions—**Full** and **Lite**—so you can match your device RAM and distribution channel:
+v10.0.0 ships in two single-codebase editions—**Full** and **Lite**—so you can match your device RAM and distribution channel:
 
 | Dimension | Full Edition (`SubNova-v10.0.apk`) | Lite Edition (`SubNova-v10.0-lite.apk` / `lite-compat`) |
 | :--- | :--- | :--- |
-| **Approx. APK Size** | ~3.8–3.9 GiB (near the 4 GiB ZIP32 ceiling) | **~1.2–1.3 GiB** |
+| **Approx. APK Size** | ~3.8–3.9 GiB (near the 4 GiB ZIP32 ceiling) | **~1.34 GiB** |
 | **Bundled Translation Models** | `Sakura-1.5B` (real-time) + `GalTransl-4B` (high-quality offline hardsub) | `Sakura-1.5B` only (handles both real-time & offline hardsub) |
 | **Recommended RAM** | **12GB+ RAM** flagship devices recommended | Ideal for **6–8GB RAM** and mainstream devices |
-| **Distribution** | Exceeds GitHub Releases' 2 GiB single-file limit (self-build or split archive) | **< 2 GiB**, directly distributable via GitHub Releases |
-| **Build Command** | `.\build_all_in_one.ps1` / `gradle assembleRelease` | `.\build_all_in_one.ps1 -Lite` / `-PsubnovaLite=true` |
+| **Distribution** | Exceeds GitHub Releases' 2 GiB single-file limit (self-build) | **< 2 GiB**, directly distributable via GitHub Releases |
+| **Build Command** | `.\build_all_in_one.ps1` / `gradle assembleRelease` | `.\build_all_in_one.ps1 -Lite -Compat` / `-PsubnovaLite=true` |
 
 ---
 
@@ -63,16 +76,17 @@ flowchart LR
         direction LR
         MP["MediaProjection (System Audio)"] --> VAD["Silero VAD (Endpointing)"]
         VAD --> SV1["SenseVoice-Small (On-Device ASR)"]
-        SV1 --> SK1["Sakura-1.5B (Real-Time LLM)"]
-        SK1 --> OV["Overlay (Floating Bilingual Subtitles)"]
+        SV1 --> FP["<0.05ms O(1) Fast-Path (349 phrases)"]
+        SV1 --> LL1["llama.cpp + KleidiAI + i8mm (Sakura-1.5B)"]
+        FP --> OV["Overlay (Floating Bilingual Subtitles)"]
+        LL1 --> OV
     end
 
     subgraph OFF["Offline Video Hardsub Pipeline"]
         direction LR
-        VS["VidSave / Local Video"] --> AE["Audio Extract"]
-        AE --> PAR["T=0 Parallel: SenseVoice + 1.5B/4B"]
-        PAR --> M3["Media3 GPU Transformer (Hardsub Render)"]
-        M3 --> MS["MediaStore Gallery (Save to Device)"]
+        VS["VidSave (ACTION_SEND) / Local Video (1.5GB+)"] --> PAR["SenseVoice + Sakura-1.5B / GalTransl-4B"]
+        PAR --> M3["Media3 1.5.1 OpenGL HDR Linear-Light Shader + Lossless Audio Passthrough"]
+        M3 --> MS["1MB Atomic MediaStore Gallery"]
     end
 ```
 
@@ -97,13 +111,14 @@ GGML_CPU_KLEIDIAI=ON
 
 - On **older ARM64 devices that do not support `i8mm` or `bf16`**, running the default binary will immediately trigger a **`SIGILL` (Illegal Instruction) crash** during model loading or inference.
 - To avoid 128-bit SVE performance regressions, the default build explicitly excludes `+sve`/`+sve2` and disables Vulkan (`GGML_VULKAN=OFF`).
+- For non-ARMv8.6+ devices, download the prebuilt **`SubNova-v10.0-lite-compat.apk`** (`armv8.2-a+dotprod+fp16`) from Releases, or build with the Gradle overrides below.
 
 ### Targeting Other ARM64 Devices (No Source Edits Required)
 
 `app/build.gradle.kts` and `CMakeLists.txt` expose Gradle properties to override both target architecture and KleidiAI:
 
 - **Default Flagship Profile (SM8850 / ARMv8.6+)**: No extra flags required.
-- **Recent ARMv8.2+ Devices (with `dotprod` + `fp16`)**:
+- **Recent ARMv8.2+ Devices (with `dotprod` + `fp16`, matches `-Compat`)**:
   ```bash
   gradle assembleRelease -PsubnovaArmArch=armv8.2-a+dotprod+fp16 --no-daemon --max-workers=2
   ```
@@ -197,22 +212,26 @@ export SUBNOVA_KEY_PASSWORD="your_key_password"
 `build_all_in_one.ps1` **automatically downloads** `llama.cpp`, `KleidiAI`, `silero_vad.onnx`, and (in Full mode) `Galtransl-v4-4B-2601-Q5_K_S.gguf` (splitting into 500 MB chunks and cleaning `temp_4b/` after verification). You must **pre-stage `sense-voice/` (`model.int8.onnx` + `tokens.txt`) and `translator/*.gguf`** in their respective directories or supply them via `-CacheDir`.
 
 ```powershell
-# Full Edition build (official upstream sources; output: dist\SubNova-v10.0.apk)
+# Full Edition build (SM8850 / ARMv8.6+; output: dist\SubNova-v10.0.apk)
 .\build_all_in_one.ps1
 
-# Lite Edition build (Sakura-1.5B only, ~1.2–1.3 GiB; output: dist\SubNova-v10.0-lite.apk)
+# Lite Edition build (Sakura-1.5B only, ~1.34 GiB; output: dist\SubNova-v10.0-lite.apk)
 .\build_all_in_one.ps1 -Lite
 
-# Lite Universal Compat build (armv8-a + KleidiAI OFF for older ARM64 devices; output: dist\SubNova-v10.0-lite-compat.apk)
+# Lite ARMv8.2+ Compat build (armv8.2-a+dotprod+fp16; output: dist\SubNova-v10.0-lite-compat.apk)
 .\build_all_in_one.ps1 -Lite -Compat
+
+# Legacy Android 10 ARMv8-a build (KleidiAI disabled)
+.\build_all_in_one.ps1 -Lite -ArmArch "armv8-a" -DisableKleidiAi
 
 # Common flags: CN mirrors, GitHub proxy prefix, reusable local cache, copy APK to Desktop
 .\build_all_in_one.ps1 -UseCnMirrors -GitHubMirrorPrefix "https://your-github-mirror" -CacheDir "D:\SubNovaCache" -CopyToDesktop
 ```
 
 Key flags:
-- `-Lite`: Enables Lite build (`-PsubnovaLite=true`), omitting `Galtransl-v4-4B-2601-Q5_K_S.gguf` (~1.2–1.3 GiB APK).
-- `-Compat`: Builds with universal `armv8-a` and KleidiAI disabled to prevent `SIGILL` on devices lacking `i8mm`/`bf16`.
+- `-Lite`: Enables Lite build (`-PsubnovaLite=true`), omitting `Galtransl-v4-4B-2601-Q5_K_S.gguf` (~1.34 GiB APK).
+- `-Compat`: Builds with ARMv8.2+ compatibility (`-PsubnovaArmArch=armv8.2-a+dotprod+fp16`) to prevent `SIGILL` on devices lacking `i8mm`/`bf16`.
+- `-ArmArch <Arch>` / `-DisableKleidiAi`: Custom target ISA or disable KleidiAI for older ARMv8-a devices.
 - `-UseCnMirrors`: Uses Hugging Face China mirror (`hf-mirror.com`) and Aliyun Gradle mirror (`-PuseCnMirrors=true`).
 - `-GitHubMirrorPrefix <Url>`: Optional GitHub download proxy prefix (defaults to direct `https://github.com/...`).
 - `-CacheDir <Path>`: Local cache directory to reuse downloaded models/assets across builds.
@@ -223,14 +242,17 @@ Key flags:
 Once `app/src/main/cpp/llama.cpp` and `app/src/main/assets/models/` are in place, run directly with Gradle 8.9+ (or generate `./gradlew` via `gradle wrapper --gradle-version 8.9`):
 
 ```bash
-# Run unit tests
-gradle testDebugUnitTest --no-daemon
+# Lightweight verification: compile Kotlin & run JVM unit tests (no llama.cpp or models required)
+gradle :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
 
 # Build Full Release APK (default SM8850 / ARMv8.6+)
 gradle assembleRelease --no-daemon --max-workers=2
 
-# Build Lite Release APK (excludes 4B model, ~1.2–1.3 GiB)
+# Build Lite Release APK (excludes 4B model, ~1.34 GiB)
 gradle assembleRelease -PsubnovaLite=true --no-daemon --max-workers=2
+
+# Build Lite + ARMv8.2+ Compat APK
+gradle assembleRelease -PsubnovaLite=true -PsubnovaArmArch=armv8.2-a+dotprod+fp16 --no-daemon --max-workers=2
 
 # Build Lite + Universal ARMv8-a Compat APK (all Android 10+ ARM64 devices)
 gradle assembleRelease -PsubnovaLite=true -PsubnovaArmArch=armv8-a -PsubnovaKleidiAi=false --no-daemon --max-workers=2
@@ -245,7 +267,7 @@ Build outputs are placed in `app/build/outputs/apk/release/`.
 
 ## Permissions Transparency
 
-Below is the **complete list of permissions** declared in `app/src/main/AndroidManifest.xml`, with zero hidden permissions:
+Below is the **complete list of permissions** declared in `app/src/main/AndroidManifest.xml`, with zero hidden permissions (automatically guarded by [CI](.github/workflows/ci.yml) on every commit):
 
 | Permission | Purpose & Necessity |
 | :--- | :--- |
@@ -260,12 +282,71 @@ Below is the **complete list of permissions** declared in `app/src/main/AndroidM
 
 **Privacy & Storage Boundaries**:
 - **Zero Network Permissions**: Neither `INTERNET` nor `ACCESS_NETWORK_STATE` (or any other network permission) is declared.
-- **Zero Broad Storage Permissions**: No `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, or `MANAGE_EXTERNAL_STORAGE`; all video picking and gallery exports strictly use Android **Scoped Storage / MediaStore / SAF**.
+- **Zero Broad Storage Permissions**: No `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_VIDEO`, or `READ_MEDIA_AUDIO`; all video picking and gallery exports strictly use Android **Scoped Storage / MediaStore / SAF**.
 - **Cloud Backup Disabled**: `android:allowBackup="false"` is enforced, and extracted models are stored under `noBackupFilesDir/models`.
 
 ---
 
-## Open-Source License & Third-Party Notices
+## Frequently Asked Questions (FAQ)
 
-- SubNova's original source code is licensed under the **MIT License** — see [`LICENSE`](LICENSE).
-- Third-party open-source libraries and external AI model weight licenses (including the `CC-BY-NC-SA-4.0` non-commercial terms for SakuraLLM / GalTransl) are documented in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+<details>
+<summary><strong>1. Why is the Lite APK approximately 1.34 GiB?</strong></summary>
+
+Because SubNova has zero `INTERNET` permission and downloads nothing after installation, the APK bundles the complete on-device AI stack (`SenseVoice-Small` int8 ASR ~239 MB + `Silero VAD` ~2 MB + `Sakura-1.5B` `Q4_K_M` GGUF ~1.0 GiB + native inference libraries) while staying under GitHub Releases' 2 GiB single-file limit for direct installation.
+
+</details>
+
+<details>
+<summary><strong>2. Why does SubNova strictly refuse to declare <code>INTERNET</code> permission?</strong></summary>
+
+Live audio capture and local video transcription handle sensitive personal media. Removing `INTERNET` and `ACCESS_NETWORK_STATE` at the Android manifest level—and enforcing it via GitHub Actions CI—guarantees at the OS kernel level that no data can ever leave your device.
+
+</details>
+
+<details>
+<summary><strong>3. How do Snapdragon / MediaTek Dimensity compatibility and <code>SIGILL</code> crashes work?</strong></summary>
+
+- **Most recent Snapdragon / Dimensity phones (ARMv8.2+)**: Install the prebuilt **`SubNova-v10.0-lite-compat.apk`** (`armv8.2-a+dotprod+fp16`) from Releases to avoid `SIGILL`.
+- **Snapdragon 8 Elite (SM8850) / ARMv8.6+ flagships**: Build the default flagship target (enabling `i8mm+bf16+KleidiAI`) or Full 4B edition from source.
+- **Older Android 10 ARM64 devices**: Compile with `-PsubnovaArmArch=armv8-a -PsubnovaKleidiAi=false`.
+
+</details>
+
+<details>
+<summary><strong>4. How do I use SubNova with VidSave for one-tap offline hardsubbing?</strong></summary>
+
+1. Install both [VidSave](https://github.com/12378712778/VidSave) and SubNova.
+2. After saving a video in VidSave, tap Android's **Share** button and choose **SubNova** (or open any `video/*` file with SubNova).
+3. SubNova opens directly into the offline hardsub workflow—transcribing, translating, GPU-rendering bilingual hardsubs, and atomically saving to `Movies/SubNova/` with zero internet access.
+
+</details>
+
+<details>
+<summary><strong>5. What is the license boundary between MIT and <code>CC-BY-NC-SA-4.0</code>?</strong></summary>
+
+- **SubNova's original source code** in this repository is licensed under the permissive **MIT License** (see [`LICENSE`](LICENSE)); no AI model weights are hosted in Git.
+- **Any APK that bundles or distributes `Sakura-1.5B-Qwen2.5-v1.0-GGUF` or `GalTransl-v4-4B-2601` weights** is governed by **[CC-BY-NC-SA-4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)** (**non-commercial use only**, with attribution and ShareAlike requirements—see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)).
+
+</details>
+
+---
+
+## License, Security & Community
+
+- **Source Code License**: [`LICENSE`](LICENSE) (MIT License)
+- **Third-Party & Model Licenses**: [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)
+- **Security Policy & Advisories**: [`SECURITY.md`](SECURITY.md)
+- **Changelog**: [`CHANGELOG.md`](CHANGELOG.md)
+- **Contributing Guide**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+
+---
+
+## Star History
+
+<a href="https://star-history.com/#12378712778/SubNova-Android&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=12378712778/SubNova-Android&type=Date" />
+ </picture>
+</a>

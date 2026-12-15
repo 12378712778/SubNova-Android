@@ -1,0 +1,92 @@
+name: SubNova CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  privacy-manifest-guard:
+    name: Zero-INTERNET & Privacy Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Audit AndroidManifest.xml privacy boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST="app/src/main/AndroidManifest.xml"
+          if [[ ! -f "$MANIFEST" ]]; then
+            echo "::error::Missing $MANIFEST"
+            exit 1
+          fi
+
+          FORBIDDEN=(
+            "android.permission.INTERNET"
+            "ACCESS_NETWORK_STATE"
+            "READ_EXTERNAL_STORAGE"
+            "WRITE_EXTERNAL_STORAGE"
+            "MANAGE_EXTERNAL_STORAGE"
+            "READ_MEDIA_VIDEO"
+            "READ_MEDIA_AUDIO"
+            'android:allowBackup="true"'
+          )
+
+          FAILED=0
+          for pattern in "${FORBIDDEN[@]}"; do
+            if grep -Fq "$pattern" "$MANIFEST"; then
+              echo "::error file=$MANIFEST::Forbidden privacy/permission entry detected: $pattern"
+              FAILED=1
+            fi
+          done
+
+          if ! grep -Fq 'android:allowBackup="false"' "$MANIFEST"; then
+            echo "::error file=$MANIFEST::AndroidManifest.xml must explicitly declare android:allowBackup=\"false\""
+            FAILED=1
+          fi
+
+          if [[ "$FAILED" -ne 0 ]]; then
+            exit 1
+          fi
+          echo "PASS: Zero-INTERNET, zero broad storage, and allowBackup=\"false\" verified."
+
+  kotlin-unit-tests:
+    name: Kotlin Compile & JVM Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compile Debug Kotlin & run JVM unit tests
+        run: gradle :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon --max-workers=2 --stacktrace
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testDebugUnitTest-report
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
